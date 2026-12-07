@@ -19,7 +19,7 @@ export function parseVtt(vttText) {
     if (arrowIdx === -1) continue;
     const [a, c] = lines[arrowIdx].split("-->");
     const start = parseVttTime(a);
-    const end = parseVttTime(c.split(/\s+/)[0]);
+    const end = parseVttTime((c || "").trim().split(/\s+/)[0]);
     const textLines = lines.slice(arrowIdx + 1);
     if (textLines.length && end > start) {
       cues.push({ start, end, lines: textLines });
@@ -61,7 +61,7 @@ export function createOverlay2D(canvasEl, cues) {
 
     // Warm golden flash pulse on staff impact
     if (miracleFlash > 0.005) {
-      ctx.fillStyle = `rgba(255, 224, 156, ${clamp(miracleFlash * 0.34, 0, 0.38).toFixed(3)})`;
+      ctx.fillStyle = `rgba(255, 224, 156, ${clamp(miracleFlash * 0.16, 0, 0.20).toFixed(3)})`;
       ctx.fillRect(0, 0, W, H);
     }
 

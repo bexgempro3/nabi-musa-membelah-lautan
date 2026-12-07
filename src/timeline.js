@@ -174,15 +174,15 @@ export function evaluateTimeline(t, camera, isSheet = false) {
     }
     focusZ = _camTarget.z;
   } else if (t < 14.5) {
-    // S1: Low-angle Western Shore Trap -> rises past Musa silhouette toward storm sea & lanterns
+    // S1: Low-angle Western Shore Trap -> cleanly frames Musa + storm surf + glowing camp lanterns
     const u = easeInOutCubic(t / 14.5);
-    fov = lerp(36, 39, u);
-    const cx = lerp(-3.6, -2.5, u);
-    const cz = lerp(-5.8, -6.5, u);
-    const cy = safeCamY(cx, cz, lerp(0.85, 2.25, u), 0.75);
+    fov = lerp(38, 39, u);
+    const cx = lerp(-3.8, -2.6, u);
+    const cz = lerp(-8.8, -8.2, u);
+    const cy = safeCamY(cx, cz, lerp(1.25, 2.35, u), 0.95);
     _camPos.set(cx, cy, cz);
-    _camTarget.set(lerp(-1.5, 0.2, u), lerp(0.55, 1.55, u), lerp(6.0, 12.0, u));
-    focusZ = 4.0;
+    _camTarget.set(lerp(-1.2, -0.4, u), lerp(0.85, 1.45, u), lerp(2.0, 4.0, u));
+    focusZ = 3.0;
   } else if (t < 21.0) {
     // S2a: Dynamic lateral tracking alongside Pharaoh's Chariots charging down desert ridge
     const u = (t - 14.5) / 6.5;
@@ -229,20 +229,20 @@ export function evaluateTimeline(t, camera, isSheet = false) {
     _camTarget.set(0.0, lerp(1.8, 7.5, Math.sin(u * Math.PI * 0.75)), cz + lerp(28.0, 56.0, u));
     focusZ = cz + 25.0;
   } else if (t < 61.8) {
-    // S5: Low lateral dolly inside the wet seabed canyon alongside lantern caravan & towering water walls
+    // S5: Low tracking down clear central camera aisle alongside twin glowing lantern columns
     const u = (t - 53.4) / 8.4;
-    fov = 36;
-    const leadZ = lerp(44.0, 102.0, u);
-    const cx = clamp(lerp(-4.2, -3.4, u), -CORRIDOR_SAFE_X, CORRIDOR_SAFE_X);
-    const cz = leadZ + 11.5;
-    _camPos.set(cx, safeCamY(cx, cz, groundY(cx, cz) + 2.0, 1.5), cz);
-    _camTarget.set(0.8, groundY(0.8, leadZ) + 1.55, leadZ - 5.0);
+    fov = 38;
+    const leadZ = lerp(42.0, 98.0, u);
+    const cx = lerp(-0.3, 0.3, u);
+    const cz = leadZ + 12.0;
+    _camPos.set(cx, safeCamY(cx, cz, groundY(cx, cz) + 2.35, 1.8), cz);
+    _camTarget.set(0.0, groundY(0.0, leadZ) + 1.55, leadZ - 14.0);
     focusZ = leadZ;
   } else if (t < 67.8) {
     // S6a: Reverse angle inside seabed canyon as Pharaoh's chariots charge recklessly into the sea gap
     const u = (t - 61.8) / 6.0;
     fov = 38;
-    const cx = lerp(-2.8, -1.8, u);
+    const cx = lerp(-1.2, -0.4, u);
     const cz = lerp(88.0, 96.0, u);
     _camPos.set(cx, safeCamY(cx, cz, groundY(cx, cz) + 2.2, 1.5), cz);
     _camTarget.set(0.0, groundY(0, chariotFrontZ) + 1.5, chariotFrontZ + 2.0);
@@ -257,28 +257,28 @@ export function evaluateTimeline(t, camera, isSheet = false) {
     _camTarget.set(-1.4, groundY(-1.4, 164) + 1.55, 158.0);
     focusZ = 160.0;
   } else if (t < 76.8) {
-    // S6c: Monumental wide view of the twin 44m water walls crashing together over the pursuing chariots
+    // S6c: Monumental wide view from eastern overlook of twin 44m walls crashing over pursuing chariots
     const u = (t - 73.0) / 3.8;
     fov = 44;
     const crashShake =
       t >= 74.0 && t < 76.2
-        ? Math.sin((t - 74.0) * 44.0) * 0.09 * Math.exp(-(t - 74.0) * 1.4)
+        ? Math.sin((t - 74.0) * 44.0) * 0.08 * Math.exp(-(t - 74.0) * 1.4)
         : 0.0;
-    const cx = lerp(14.5, 11.5, u) + crashShake;
-    const cz = lerp(146.0, 154.0, u);
-    const cy = safeCamY(cx, cz, lerp(21.0, 18.0, u), 2.5) + crashShake * 0.6;
+    const cx = lerp(9.5, 6.5, u) + crashShake;
+    const cz = lerp(166.0, 172.0, u);
+    const cy = safeCamY(cx, cz, lerp(23.5, 20.5, u), 2.5) + crashShake * 0.6;
     _camPos.set(cx, cy, cz);
-    _camTarget.set(0.0, lerp(11.0, 4.5, u), 66.0);
+    _camTarget.set(0.0, lerp(10.0, 4.5, u), 66.0);
     focusZ = 66.0;
   } else {
-    // S7: Serene eastern cliff dawn pull-back over calm shimmering Red Sea
+    // S7: Serene eastern cliff dawn pull-back across Musa & caravan out over calm eastern bay
     const u = easeInOutCubic((t - 76.8) / (FILM_DURATION - 76.8));
-    fov = lerp(36, 40, u);
-    const cx = lerp(-5.5, -10.5, u);
-    const cz = lerp(176.0, 192.0, u);
-    const cy = safeCamY(cx, cz, groundY(cx, cz) + lerp(2.2, 5.2, u), 1.6);
+    fov = lerp(38, 42, u);
+    const cx = lerp(-13.5, -17.5, u);
+    const cz = lerp(176.0, 182.0, u);
+    const cy = safeCamY(cx, cz, groundY(cx, cz) + lerp(2.8, 5.2, u), 1.6);
     _camPos.set(cx, cy, cz);
-    _camTarget.set(lerp(-1.2, 0.0, u), lerp(1.5, 2.2, u), lerp(145.0, 95.0, u));
+    _camTarget.set(lerp(0.5, 4.5, u), lerp(1.6, 2.8, u), lerp(154.0, 124.0, u));
     focusZ = 148.0;
   }
 

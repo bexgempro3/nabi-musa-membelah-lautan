@@ -132,7 +132,9 @@ export function createSkyAndEnvironment(renderer) {
     side: THREE.BackSide,
     depthWrite: false,
   });
-  group.add(new THREE.Mesh(skyGeo, skyMat));
+  const skyMesh = new THREE.Mesh(skyGeo, skyMat);
+  skyMesh.frustumCulled = false;
+  group.add(skyMesh);
 
   const shaftUniforms = {
     uIntensity: { value: 0 },
@@ -223,7 +225,8 @@ export function createSkyAndEnvironment(renderer) {
   miracleLight.position.set(0, 2.2, -1.5);
   group.add(miracleLight);
 
-  function updateSkyAndLights(t, { dawnMix, partBeam, lightning, miraclePulse, focusZ }) {
+  function updateSkyAndLights(t, camera, { dawnMix, partBeam, lightning, miraclePulse, focusZ }) {
+    skyMesh.position.copy(camera.position);
     skyUniforms.uTime.value = t;
     skyUniforms.uDawnMix.value = dawnMix;
     skyUniforms.uPartBeam.value = partBeam;
@@ -235,13 +238,13 @@ export function createSkyAndEnvironment(renderer) {
 
     keyLight.target.position.set(0, 0, focusZ);
     keyLight.position.set(16, 26 + dawnMix * 12, focusZ + 85);
-    keyLight.intensity = 2.1 + partBeam * 0.80 + dawnMix * 1.05 + lightning * 1.3;
+    keyLight.intensity = 2.0 + partBeam * 0.75 + dawnMix * 1.0 + lightning * 1.2;
     keyLight.color.setHex(lightning > 0.25 ? 0xd2ebff : dawnMix > 0.5 ? 0xffd592 : 0xffb664);
 
     hemiLight.intensity = 0.64 + dawnMix * 0.48 + partBeam * 0.20;
     rimFill.intensity = 0.78 + lightning * 1.25;
 
-    miracleLight.intensity = miraclePulse * 48.0;
+    miracleLight.intensity = miraclePulse * 18.0;
   }
 
   return {

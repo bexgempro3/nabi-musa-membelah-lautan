@@ -50,8 +50,11 @@ export function createCaravanAndChariots(tex) {
   const rng = mulberry32(7711);
   const crowdSeeds = Array.from({ length: personCount }, (_, i) => {
     bodyInst.setColorAt(i, robeSwatches[i % robeSwatches.length]);
+    // Keep central camera aisle [-2.2, +2.2] clear during canyon walk
+    const sideSign = i % 2 === 0 ? -1 : 1;
+    const laneX = sideSign * (2.3 + rng() * 5.6);
     return {
-      laneX: (rng() * 2 - 1) * 7.6,
+      laneX,
       campX: -15.5 + rng() * 27.0,
       campZ: -19.5 + rng() * 14.5,
       rankOffset: (i / personCount) * 44.0 + (rng() - 0.5) * 2.5,

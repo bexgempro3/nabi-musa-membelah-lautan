@@ -112,7 +112,7 @@
       const fog = new THREE.FogExp2(0x07121c, 0.0046);
       scene.fog = fog;
 
-      const camera = new THREE.PerspectiveCamera(38, W / H, 0.15, 520);
+      const camera = new THREE.PerspectiveCamera(38, W / H, 0.15, 920);
 
       // Post-processing pipeline (HalfFloat MSAA RenderTarget -> RenderPass -> subtle UnrealBloomPass -> OutputPass)
       const rt = new THREE.WebGLRenderTarget(W, H, {
@@ -155,7 +155,7 @@
         fog.color.lerpColors(stormFogCol, dawnFogCol, st.dawnMix);
         fog.density = lerp(0.0046, 0.0024, st.dawnMix);
 
-        skyEnv.updateSkyAndLights(clampedT, st);
+        skyEnv.updateSkyAndLights(clampedT, camera, st);
         terrain.updateTerrain(clampedT, st.wallRise);
         ocean.updateOcean(clampedT, camera, st);
         moses.updateMoses(clampedT, st.mosesState);
