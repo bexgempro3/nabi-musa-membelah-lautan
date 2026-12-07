@@ -53,10 +53,16 @@ export function createCaravanAndChariots(tex) {
     // Keep central camera aisle [-2.2, +2.2] clear during canyon walk
     const sideSign = i % 2 === 0 ? -1 : 1;
     const laneX = sideSign * (2.3 + rng() * 5.6);
+    // Keep camp crowd clustered cleanly left/behind camera corridor in S1 (avoid blocking x in [-5, +2], z > -11)
+    let campX = -17.5 + rng() * 24.0;
+    let campZ = -21.0 + rng() * 14.5;
+    if (campX > -5.5 && campX < 2.5 && campZ > -11.5) {
+      campX = -15.5 + rng() * 9.0;
+    }
     return {
       laneX,
-      campX: -15.5 + rng() * 27.0,
-      campZ: -19.5 + rng() * 14.5,
+      campX,
+      campZ,
       rankOffset: (i / personCount) * 44.0 + (rng() - 0.5) * 2.5,
       scaleY: 0.86 + rng() * 0.22,
       phase: rng() * Math.PI * 2,

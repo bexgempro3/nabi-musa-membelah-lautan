@@ -203,18 +203,18 @@ export function evaluateTimeline(t, camera, isSheet = false) {
     _camTarget.set(-3.5, groundY(-3.5, -15) + 1.45, -15.0);
     focusZ = -14.0;
   } else if (t < 42.4) {
-    // S3: Heroic low-angle 3/4 behind Musa -> pushes in closer as staff lifts -> micro-shake at 40.4s strike
+    // S3: Heroic low-angle 3/4 behind Musa -> pushes smoothly while keeping full raised staff crown framed
     const u = smootherstep(28.0, 40.4, t);
-    fov = lerp(37, 34, u);
+    fov = lerp(39, 36, u);
     const strikeShake =
       t >= 40.4 && t < 41.3
         ? Math.sin((t - 40.4) * 58.0) * 0.045 * Math.exp(-(t - 40.4) * 4.5)
         : 0.0;
-    const cx = lerp(1.75, 1.45, u) + strikeShake;
-    const cz = lerp(-4.8, mosesZ - 2.65, u);
-    const cy = safeCamY(cx, cz, groundY(cx, cz) + lerp(1.35, 1.15, u), 0.95) + strikeShake * 0.6;
+    const cx = lerp(1.85, 1.55, u) + strikeShake;
+    const cz = lerp(-5.2, mosesZ - 3.15, u);
+    const cy = safeCamY(cx, cz, groundY(cx, cz) + lerp(1.35, 1.18, u), 0.95) + strikeShake * 0.6;
     _camPos.set(cx, cy, cz);
-    _camTarget.set(0.05, groundY(0, mosesZ) + lerp(1.40, 1.72, raise1), mosesZ + 2.5);
+    _camTarget.set(0.05, groundY(0, mosesZ) + lerp(1.42, 1.92, raise1), mosesZ + 2.5);
     focusZ = mosesZ;
   } else if (t < 53.4) {
     // S4: SIGNATURE SHOT — Continuous crane-dolly soaring from shoreline up over parting sea & diving into canyon
@@ -257,19 +257,19 @@ export function evaluateTimeline(t, camera, isSheet = false) {
     _camTarget.set(-1.4, groundY(-1.4, 164) + 1.55, 158.0);
     focusZ = 160.0;
   } else if (t < 76.8) {
-    // S6c: Monumental wide view from eastern overlook of twin 44m walls crashing over pursuing chariots
+    // S6c: Monumental symmetric eastern overlook of twin 44m walls crashing over pursuing chariots
     const u = (t - 73.0) / 3.8;
-    fov = 44;
+    fov = 45;
     const crashShake =
       t >= 74.0 && t < 76.2
         ? Math.sin((t - 74.0) * 44.0) * 0.08 * Math.exp(-(t - 74.0) * 1.4)
         : 0.0;
-    const cx = lerp(9.5, 6.5, u) + crashShake;
-    const cz = lerp(166.0, 172.0, u);
+    const cx = lerp(-1.2, 1.0, u) + crashShake;
+    const cz = lerp(164.0, 170.0, u);
     const cy = safeCamY(cx, cz, lerp(23.5, 20.5, u), 2.5) + crashShake * 0.6;
     _camPos.set(cx, cy, cz);
-    _camTarget.set(0.0, lerp(10.0, 4.5, u), 66.0);
-    focusZ = 66.0;
+    _camTarget.set(0.0, lerp(11.0, 4.5, u), 64.0);
+    focusZ = 64.0;
   } else {
     // S7: Serene eastern cliff dawn pull-back across Musa & caravan out over calm eastern bay
     const u = easeInOutCubic((t - 76.8) / (FILM_DURATION - 76.8));

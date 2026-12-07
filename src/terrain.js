@@ -73,11 +73,11 @@ export function createTerrainAndRocks(tex) {
     roughnessMap: tex.rockRoughness,
     bumpMap: tex.rockBump,
     bumpScale: 0.22,
-    roughness: 0.72,
-    metalness: 0.04,
-    clearcoat: 0.30,
-    clearcoatRoughness: 0.36,
-    envMapIntensity: 0.45,
+    roughness: 0.86,
+    metalness: 0.03,
+    clearcoat: 0.16,
+    clearcoatRoughness: 0.45,
+    envMapIntensity: 0.35,
   });
 
   const westDunesGeo = buildTerrainStrip(WORLD.terrainMinX, WORLD.terrainMaxX, WORLD.terrainMinZ, -18, 96, 68);
