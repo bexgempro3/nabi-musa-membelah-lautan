@@ -1,0 +1,9 @@
+node_modules/
+out/
+.sfx-cache/
+.gh-artifacts/
+audio/.tts-cache.json
+audio/.groq-cache.json
+audio/mix.wav
+audio/events.json
+*.log
