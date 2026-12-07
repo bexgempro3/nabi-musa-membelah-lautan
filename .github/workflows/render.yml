@@ -135,7 +135,7 @@ jobs:
       - name: Concatenate chunks and mux audio
         run: |
           mkdir -p out
-          ls -1 out/chunks/chunk_*.mp4 | sort | sed "s|^|file '|;s|$|'|" > out/segs.txt
+          ls -1 out/chunks/chunk_*.mp4 | sort | xargs -n1 basename | sed "s|^|file 'chunks/|;s|$|'|" > out/segs.txt
           cat out/segs.txt
           ffmpeg -y -loglevel error -f concat -safe 0 -i out/segs.txt -c copy -movflags +faststart out/video.mp4
           node scripts/mux.mjs out/video.mp4 audio/mix.wav out/film.mp4
