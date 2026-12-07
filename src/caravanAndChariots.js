@@ -100,9 +100,11 @@ export function createCaravanAndChariots(tex) {
     roughness: 0.34,
   });
   const steedMat = new THREE.MeshStandardMaterial({
-    color: 0x4a2c1d,
-    roughness: 0.76,
-    metalness: 0.05,
+    color: 0x45281a,
+    bumpMap: tex.clothBump,
+    bumpScale: 0.015,
+    roughness: 0.86,
+    metalness: 0.02,
   });
   const maneMat = new THREE.MeshStandardMaterial({
     color: 0x1a120e,
@@ -147,13 +149,13 @@ export function createCaravanAndChariots(tex) {
 
     // Sculpted barrel chest + contoured haunches via LatheGeometry rotated horizontal
     const bodyPts = [
-      new THREE.Vector2(0.02, -0.68),
+      new THREE.Vector2(0.0, -0.68),
       new THREE.Vector2(0.24, -0.52),
       new THREE.Vector2(0.29, -0.22),
       new THREE.Vector2(0.25, 0.10),
-      new THREE.Vector2(0.30, 0.45),
-      new THREE.Vector2(0.22, 0.68),
-      new THREE.Vector2(0.04, 0.76),
+      new THREE.Vector2(0.30, 0.44),
+      new THREE.Vector2(0.20, 0.64),
+      new THREE.Vector2(0.0, 0.70),
     ];
     const bodyGeo = new THREE.LatheGeometry(bodyPts, 14);
     bodyGeo.rotateX(Math.PI * 0.5);
@@ -303,12 +305,23 @@ export function createCaravanAndChariots(tex) {
     bannerMesh.rotation.y = Math.PI * 0.5;
     unit.add(bannerMesh);
 
-    const torchCore = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.11, 0),
-      new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff9b38).multiplyScalar(2.6) })
+    // Torch holder cup + soft flame sprite (no faceted diamond geometry)
+    const torchCup = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.04, 0.18, 8), bronzeMat);
+    torchCup.position.set(-0.62, wr + 1.24, 0.22);
+    unit.add(torchCup);
+    const torchGlow = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: tex.spraySprite,
+        color: 0xffb24c,
+        transparent: true,
+        opacity: 0.92,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
     );
-    torchCore.position.set(-0.62, wr + 1.35, 0.22);
-    unit.add(torchCore);
+    torchGlow.position.set(-0.62, wr + 1.40, 0.22);
+    torchGlow.scale.set(0.42, 0.56, 1);
+    unit.add(torchGlow);
 
     group.add(unit);
     return {

@@ -81,8 +81,8 @@ const SKY_FRAG = /* glsl */ `
     vec3 sunDir = normalize(vec3(0.0, mix(0.09, 0.16, uDawnMix), 1.0));
     float sunDot = max(0.0, dot(dir, sunDir));
     float beamVis = clamp(uPartBeam * 0.85 + uDawnMix, 0.0, 1.0);
-    float sunHalo = pow(sunDot, 22.0) * (0.03 + 0.55 * uDawnMix + 0.42 * uPartBeam);
-    float sunCore = pow(sunDot, 140.0) * (0.02 + 0.75 * beamVis);
+    float sunHalo = pow(sunDot, 26.0) * (0.02 + 0.52 * uDawnMix + 0.34 * uPartBeam);
+    float sunCore = pow(sunDot, 160.0) * (0.01 + 0.58 * beamVis);
     col += vec3(0.96, 0.62, 0.26) * sunHalo;
     col += vec3(1.12, 0.86, 0.48) * sunCore;
 
@@ -150,17 +150,16 @@ export function createSkyAndEnvironment(renderer) {
 
   const shaftsGroup = new THREE.Group();
   const shaftSpecs = [
-    { x: 0, z: 75, w: 18, h: 105, rotY: 0.15, tiltX: -0.22 },
-    { x: -3.0, z: 98, w: 15, h: 110, rotY: -0.45, tiltX: -0.20 },
-    { x: 3.0, z: 118, w: 15, h: 110, rotY: 0.52, tiltX: -0.24 },
-    { x: 0, z: 142, w: 20, h: 115, rotY: 0.0, tiltX: -0.18 },
+    { x: -1, z: 78, w: 14, h: 105, rotY: 0.28, tiltX: -0.24, tiltZ: 0.26 },
+    { x: 2, z: 102, w: 12, h: 110, rotY: -0.35, tiltX: -0.22, tiltZ: 0.24 },
+    { x: -2, z: 124, w: 13, h: 110, rotY: 0.42, tiltX: -0.24, tiltZ: 0.22 },
   ];
   const shaftGeo = new THREE.PlaneGeometry(1, 1, 1, 1);
   for (const s of shaftSpecs) {
     const m = new THREE.Mesh(shaftGeo, shaftMat);
-    m.position.set(s.x, 42, s.z);
+    m.position.set(s.x, 40, s.z);
     m.scale.set(s.w, s.h, 1);
-    m.rotation.set(s.tiltX, s.rotY, 0);
+    m.rotation.set(s.tiltX, s.rotY, s.tiltZ);
     shaftsGroup.add(m);
   }
   group.add(shaftsGroup);
@@ -231,7 +230,7 @@ export function createSkyAndEnvironment(renderer) {
     skyUniforms.uLightning.value = lightning;
 
     shaftUniforms.uTime.value = t;
-    shaftUniforms.uIntensity.value = Math.max(0, partBeam * 0.13 + dawnMix * 0.07);
+    shaftUniforms.uIntensity.value = Math.max(0, partBeam * 0.075 + dawnMix * 0.05);
     shaftsGroup.visible = shaftUniforms.uIntensity.value > 0.004;
 
     keyLight.target.position.set(0, 0, focusZ);

@@ -72,7 +72,7 @@ export function evaluateTimeline(t, camera, isSheet = false) {
 
   // 2. Prophet Musa position & gesture choreography
   let mosesX = 0.0;
-  let mosesZ = -2.6;
+  let mosesZ = -3.6;
   let mosesYaw = 0.0; // faces +Z (the sea)
   let walkPhase = 0.0;
   let walkAmp = 0.0;
@@ -80,13 +80,13 @@ export function evaluateTimeline(t, camera, isSheet = false) {
   if (t >= 28.4 && t < 42.4) {
     // Steps forward to water's edge rock in S3
     const stepP = smootherstep(28.4, 31.4, t);
-    mosesZ = lerp(-2.6, -0.7, stepP);
+    mosesZ = lerp(-3.6, -1.2, stepP);
     walkPhase = stepP * Math.PI * 2.2;
     walkAmp = Math.sin(stepP * Math.PI) * 0.9;
   } else if (t >= 42.4 && t < 53.4) {
     // Stands at shoreline edge witnessing sea part, then walks down to follow caravan
     const startCross = smootherstep(49.5, 53.4, t);
-    mosesZ = lerp(-0.7, 36.0, startCross);
+    mosesZ = lerp(-1.2, 36.0, startCross);
     mosesX = lerp(0.0, 1.8, startCross);
     walkPhase = startCross * 24.0;
     walkAmp = startCross > 0.01 ? 0.85 : 0.0;

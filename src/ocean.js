@@ -27,7 +27,7 @@ const OCEAN_VERT = /* glsl */ `
     vec4 wp = modelMatrix * vec4(position, 1.0);
     float rawW = gerstner(wp.xz, uTime) * uWaveAmp;
 
-    float shoreBump = exp(-pow(max(0.0, wp.z) / 7.5, 2.0)) * 0.42 * uWaveAmp;
+    float shoreBump = exp(-pow(max(0.0, wp.z - 0.5) / 6.5, 2.0)) * 0.42 * uWaveAmp;
     float y = rawW + shoreBump;
 
     float distOrigin = length(wp.xz);
@@ -37,7 +37,7 @@ const OCEAN_VERT = /* glsl */ `
     float frontFactor = smoothstep(wp.z - 8.0, wp.z + 10.0, uPartFrontZ);
     float openW = uCorridorHalfW * frontFactor * (1.0 - smoothstep(0.32, 0.78, uCollapseMix));
     float corridorIn = 1.0 - smoothstep(max(0.01, openW - 1.5), openW + 3.2, abs(wp.x));
-    float zBounds = smoothstep(-2.5, 3.0, wp.z) * (1.0 - smoothstep(154.0, 162.0, wp.z));
+    float zBounds = smoothstep(-0.5, 3.5, wp.z) * (1.0 - smoothstep(154.0, 161.0, wp.z));
     float trench = corridorIn * zBounds * step(0.1, openW);
 
     y = mix(y, -4.8, trench);
@@ -96,33 +96,33 @@ const OCEAN_FRAG = /* glsl */ `
 
     float fresnel = pow(1.0 - max(0.0, dot(N, viewDir)), 4.2);
 
-    vec3 deepCol = mix(vec3(0.012, 0.055, 0.088), vec3(0.028, 0.14, 0.18), uDawnMix);
-    vec3 crestCol = mix(vec3(0.038, 0.19, 0.24), vec3(0.09, 0.36, 0.40), uDawnMix);
-    vec3 skyRefl = mix(vec3(0.05, 0.12, 0.17), vec3(0.68, 0.48, 0.30), uDawnMix);
+    vec3 deepCol = mix(vec3(0.010, 0.048, 0.080), vec3(0.028, 0.14, 0.18), uDawnMix);
+    vec3 crestCol = mix(vec3(0.032, 0.17, 0.22), vec3(0.09, 0.36, 0.40), uDawnMix);
+    vec3 skyRefl = mix(vec3(0.04, 0.10, 0.15), vec3(0.68, 0.48, 0.30), uDawnMix);
 
     vec3 col = mix(deepCol, crestCol, smoothstep(-0.30, 0.52, vWaveH));
-    col = mix(col, skyRefl, clamp(fresnel * 0.62, 0.0, 0.65));
+    col = mix(col, skyRefl, clamp(fresnel * 0.58, 0.0, 0.60));
 
     vec3 sunDir = normalize(vec3(0.05, mix(0.14, 0.24, uDawnMix), 1.0));
     vec3 halfV = normalize(sunDir + viewDir);
     float spec = pow(max(0.0, dot(N, halfV)), mix(84.0, 48.0, uDawnMix));
-    col += vec3(1.05, 0.74, 0.36) * spec * (0.08 + 1.25 * uDawnMix + 0.5 * uPartBeam);
+    col += vec3(1.05, 0.74, 0.36) * spec * (0.06 + 1.25 * uDawnMix + 0.5 * uPartBeam);
 
-    float foamNoise = noise(vWorldPos.xz * 1.1 + vec2(uTime * 0.45, -uTime * 0.35));
-    float crestFoam = smoothstep(0.56, 0.88, vWaveH + foamNoise * 0.35);
-    float shoreSurf = exp(-pow(max(0.0, vWorldPos.z) / 3.2, 2.0)) * smoothstep(0.42, 0.78, foamNoise + 0.12);
-    float foam = clamp(crestFoam * 0.48 + shoreSurf * 0.85 + vFoamBias * 0.55, 0.0, 1.0);
-    vec3 foamCol = mix(vec3(0.52, 0.74, 0.76), vec3(0.92, 0.94, 0.90), uDawnMix * 0.6 + 0.2);
-    col = mix(col, foamCol, foam * 0.62);
+    float foamNoise = noise(vWorldPos.xz * 1.25 + vec2(uTime * 0.45, -uTime * 0.35));
+    float crestFoam = smoothstep(0.58, 0.90, vWaveH + foamNoise * 0.32);
+    float shoreSurf = exp(-pow(max(0.0, vWorldPos.z - 0.5) / 2.8, 2.0)) * smoothstep(0.42, 0.78, foamNoise + 0.12);
+    float foam = clamp(crestFoam * 0.48 + shoreSurf * 0.80 + vFoamBias * 0.55, 0.0, 1.0);
+    vec3 foamCol = mix(vec3(0.48, 0.72, 0.74), vec3(0.92, 0.94, 0.90), uDawnMix * 0.6 + 0.2);
+    col = mix(col, foamCol, foam * 0.60);
 
     float distOrigin = length(vWorldPos.xz);
     float ring = exp(-pow((distOrigin - uShockRadius) / 3.0, 2.0)) * uShockAmp;
     col += vec3(1.35, 0.96, 0.42) * ring * 1.15;
 
     float distCam = length(uCamPos - vWorldPos);
-    float fogF = 1.0 - exp(-pow(distCam * 0.0036, 2.0));
-    vec3 fogCol = mix(vec3(0.032, 0.075, 0.115), vec3(0.32, 0.25, 0.20), uDawnMix);
-    col = mix(col, fogCol, clamp(fogF, 0.0, 0.86));
+    float fogF = 1.0 - exp(-pow(distCam * 0.0044, 2.0));
+    vec3 fogCol = mix(vec3(0.025, 0.058, 0.095), vec3(0.32, 0.25, 0.20), uDawnMix);
+    col = mix(col, fogCol, clamp(fogF, 0.0, 0.88));
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -151,35 +151,39 @@ const WALL_VERT = /* glsl */ `
     float z = pos.z;
 
     float localRise = smoothstep(z - 14.0, z + 6.0, uPartFrontZ) * uWallRise;
-    float endTaper = smoothstep(-2.0, 12.0, z) * (1.0 - smoothstep(144.0, 158.0, z));
+    float endTaper = smoothstep(-1.0, 12.0, z) * (1.0 - smoothstep(144.0, 158.0, z));
     float rise = localRise * (0.28 + 0.72 * endTaper);
 
     float v = aProfileV;
     float innerH = smoothstep(0.0, 0.58, v);
     float outerDrop = smoothstep(0.58, 1.0, v);
 
-    float wallH = (innerH * (1.0 - outerDrop * 0.96)) * 44.0 * rise - 3.6 * (1.0 - rise);
+    // Anchor bottom toe (v=0) at -3.6m BELOW deepest seabed (-2.8m) so zero wall ever floats!
+    float baseFloorY = -3.6;
+    float crestY = 44.0 * rise;
+    float rawH = mix(baseFloorY, crestY, innerH);
+    float wallH = mix(rawH, -1.2, outerDrop * 0.96);
 
-    float innerBelly = sin(clamp(v / 0.58, 0.0, 1.0) * 3.14159265) * 3.6;
+    float innerBelly = sin(clamp(v / 0.58, 0.0, 1.0) * 3.14159265) * 3.2;
     float topOverhang = smoothstep(0.40, 0.58, v) * (1.0 - smoothstep(0.58, 0.74, v)) * 2.5;
     float outerSlopeX = outerDrop * outerDrop * 26.0;
     float xDist = uCorridorHalfW + innerBelly - topOverhang + outerSlopeX;
 
-    float swirl1 = sin(z * 0.14 - uTime * 2.3 + v * 9.0) * 0.85;
-    float swirl2 = cos(z * 0.31 + uTime * 3.1 - v * 15.0) * 0.42;
-    float crestBillow = smoothstep(0.45, 0.68, v) * sin(z * 0.22 - uTime * 2.8) * 1.15;
+    float swirl1 = sin(z * 0.16 - uTime * 2.3 + v * 9.0) * 0.78;
+    float swirl2 = cos(z * 0.34 + uTime * 3.1 - v * 15.0) * 0.38;
+    float crestBillow = smoothstep(0.45, 0.68, v) * sin(z * 0.24 - uTime * 2.8) * 1.1;
     xDist += (swirl1 + swirl2) * smoothstep(0.06, 0.55, v) * rise;
     wallH += crestBillow * rise;
 
     float leanIn = smoothstep(0.0, 0.45, uCollapseMix);
     float crashDown = smoothstep(0.40, 1.0, uCollapseMix);
-    float topFactor = smoothstep(0.12, 0.65, v);
+    float topFactor = smoothstep(0.10, 0.65, v);
     xDist -= leanIn * topFactor * (uCorridorHalfW + 3.0);
     xDist = max(0.2, xDist) * (1.0 - crashDown * 0.45 * (1.0 - outerDrop));
-    wallH *= (1.0 - crashDown * 0.92);
+    wallH = mix(wallH, -1.2, crashDown * 0.90);
 
     pos.x = aSide * xDist;
-    pos.y = max(-3.6, wallH);
+    pos.y = max(-3.8, wallH);
 
     vec4 wp = modelMatrix * vec4(pos, 1.0);
     vWorldPos = wp.xyz;
@@ -218,44 +222,59 @@ const WALL_FRAG = /* glsl */ `
     );
   }
 
+  float streamFbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.55;
+    for (int i = 0; i < 4; i++) {
+      v += a * noise(p);
+      p = p * vec2(2.15, 1.85) + vec2(7.3, -11.9);
+      a *= 0.5;
+    }
+    return v;
+  }
+
   void main() {
     vec3 V = normalize(uCamPos - vWorldPos);
     vec3 N = normalize(vNormalW);
-    float heightNorm = clamp(vWorldPos.y / 44.0, 0.0, 1.0);
+    float heightNorm = clamp((vWorldPos.y + 2.8) / 46.8, 0.0, 1.0);
 
-    vec2 flowUV = vec2(vWorldPos.z * 0.20, vProfileV * 10.5 - uTime * 1.45);
-    float streak1 = noise(flowUV * vec2(1.5, 3.2));
-    float streak2 = noise(flowUV * vec2(3.6, 6.2) + vec2(3.7, -uTime * 0.9));
-    float currents = smoothstep(0.45, 0.86, streak1 * 0.6 + streak2 * 0.4);
+    // Fine anisotropic streaming water cascades & rippling vertical currents
+    vec2 flowUV = vec2(vWorldPos.z * 0.42, vProfileV * 18.0 - uTime * 1.75);
+    float streakFine = streamFbm(flowUV);
+    float streakRibbon = noise(vec2(vWorldPos.z * 1.15 + streakFine * 1.4, vProfileV * 7.5 - uTime * 2.1));
+    float currents = smoothstep(0.46, 0.82, streakFine * 0.62 + streakRibbon * 0.38);
 
-    vec3 abyssal = vec3(0.012, 0.068, 0.098);
-    vec3 jadeMid = vec3(0.032, 0.22, 0.28);
-    vec3 sunlitCrest = vec3(0.14, 0.52, 0.54);
+    // Rich dark midnight-teal base -> saturated emerald-jade body -> sunlit aqua upper curl
+    vec3 abyssal = vec3(0.009, 0.055, 0.082);
+    vec3 jadeMid = vec3(0.025, 0.19, 0.25);
+    vec3 sunlitCrest = vec3(0.11, 0.46, 0.49);
 
-    vec3 baseCol = mix(abyssal, jadeMid, smoothstep(0.04, 0.58, heightNorm));
+    vec3 baseCol = mix(abyssal, jadeMid, smoothstep(0.04, 0.56, heightNorm));
     baseCol = mix(baseCol, sunlitCrest, smoothstep(0.62, 0.96, heightNorm));
 
-    float backLight = pow(max(0.0, dot(V, normalize(vec3(0.0, -0.15, -1.0)))), 2.2);
-    float sss = pow(heightNorm, 1.4) * (0.28 + 0.52 * uPartBeam + 0.35 * uDawnMix);
-    baseCol += vec3(0.10, 0.48, 0.50) * currents * (0.25 + 0.45 * sss);
-    baseCol += vec3(0.88, 0.64, 0.30) * sss * (0.08 + 0.22 * backLight);
+    // Translucent caustic filaments & subtle warm eastern backlight near top rim
+    float backLight = pow(max(0.0, dot(V, normalize(vec3(0.0, -0.12, -1.0)))), 2.4);
+    float sss = pow(heightNorm, 1.6) * (0.24 + 0.48 * uPartBeam + 0.32 * uDawnMix);
+    baseCol += vec3(0.08, 0.45, 0.48) * currents * (0.30 + 0.50 * sss);
+    baseCol += vec3(0.86, 0.62, 0.28) * sss * (0.06 + 0.20 * backLight);
 
-    float fresnel = pow(1.0 - abs(dot(N, V)), 3.2);
-    baseCol += mix(vec3(0.22, 0.56, 0.62), vec3(0.95, 0.72, 0.38), uDawnMix * 0.5 + uPartBeam * 0.35) * fresnel * 0.38;
+    float fresnel = pow(1.0 - abs(dot(N, V)), 3.4);
+    baseCol += mix(vec3(0.18, 0.52, 0.58), vec3(0.95, 0.72, 0.38), uDawnMix * 0.5 + uPartBeam * 0.3) * fresnel * 0.36;
 
-    float baseFoam = smoothstep(0.075, 0.008, vProfileV) * smoothstep(0.42, 0.82, streak2);
-    float crestBand = exp(-pow((vProfileV - 0.58) / 0.075, 2.0));
-    float crestFoam = crestBand * smoothstep(0.32, 0.78, streak1 + 0.12);
-    float collapseFoam = smoothstep(0.28, 0.85, uCollapseMix) * smoothstep(0.22, 0.78, streak1 + 0.2);
+    // Fine crisp foam only at seabed contact, crest curl, and turbulent collapse
+    float baseFoam = smoothstep(0.075, 0.015, vProfileV) * smoothstep(0.42, 0.80, streakRibbon);
+    float crestBand = exp(-pow((vProfileV - 0.58) / 0.065, 2.0));
+    float crestFoam = crestBand * smoothstep(0.35, 0.78, streakFine + 0.12);
+    float collapseFoam = smoothstep(0.28, 0.85, uCollapseMix) * smoothstep(0.24, 0.76, streakFine + 0.2);
 
-    float foam = clamp(baseFoam * 0.78 + crestFoam * 0.95 + currents * 0.16 + collapseFoam, 0.0, 1.0);
-    vec3 foamCol = mix(vec3(0.55, 0.82, 0.82), vec3(0.94, 0.95, 0.92), crestBand * 0.65 + uCollapseMix * 0.35);
-    vec3 col = mix(baseCol, foamCol, foam * 0.78);
+    float foam = clamp(baseFoam * 0.82 + crestFoam * 0.95 + currents * 0.18 + collapseFoam, 0.0, 1.0);
+    vec3 foamCol = mix(vec3(0.50, 0.80, 0.80), vec3(0.94, 0.95, 0.92), crestBand * 0.65 + uCollapseMix * 0.35);
+    vec3 col = mix(baseCol, foamCol, foam * 0.76);
 
     float distCam = length(uCamPos - vWorldPos);
     float fogF = 1.0 - exp(-pow(distCam * 0.0032, 2.0));
-    vec3 fogCol = mix(vec3(0.032, 0.075, 0.115), vec3(0.32, 0.25, 0.20), uDawnMix);
-    col = mix(col, fogCol, clamp(fogF, 0.0, 0.78));
+    vec3 fogCol = mix(vec3(0.025, 0.058, 0.095), vec3(0.32, 0.25, 0.20), uDawnMix);
+    col = mix(col, fogCol, clamp(fogF, 0.0, 0.76));
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -272,7 +291,7 @@ function buildSingleWallGeometry(sideSign) {
 
   for (let iz = 0; iz <= nz; iz++) {
     const tz = iz / nz;
-    const z = -2 + tz * 160;
+    const z = -1 + tz * 159;
     for (let iv = 0; iv <= nv; iv++) {
       const v = iv / nv;
       const idx = iz * (nv + 1) + iv;
@@ -323,9 +342,10 @@ export function createOceanSystem(tex) {
     uCamPos: { value: new THREE.Vector3() },
   };
 
-  const seaGeo = new THREE.PlaneGeometry(240, 166, 128, 136);
+  // Start ocean cleanly at z = 0.2 so waves lap against shore rock without cutting beach
+  const seaGeo = new THREE.PlaneGeometry(240, 160, 128, 136);
   seaGeo.rotateX(-Math.PI / 2);
-  seaGeo.translate(0, 0, 80);
+  seaGeo.translate(0, 0, 80.2);
   const seaMat = new THREE.ShaderMaterial({
     vertexShader: OCEAN_VERT,
     fragmentShader: OCEAN_FRAG,
@@ -364,7 +384,7 @@ export function createOceanSystem(tex) {
     map: tex.spraySprite,
     color: 0xd4f3f0,
     transparent: true,
-    opacity: 0.16,
+    opacity: 0.10,
     depthWrite: false,
   });
   const mistInst = new THREE.InstancedMesh(mistGeo, mistMat, mistCount);
@@ -377,7 +397,7 @@ export function createOceanSystem(tex) {
     zFrac: rng(),
     phase: rng() * 10.0,
     speed: 0.45 + rng() * 0.75,
-    scaleBase: 1.4 + rng() * 2.6,
+    scaleBase: 1.4 + rng() * 2.4,
     band: i < 90 ? "shore" : i < 240 ? "wall" : "crest",
   }));
   const dummy = new THREE.Object3D();

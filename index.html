@@ -109,7 +109,7 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
       const scene = new THREE.Scene();
-      const fog = new THREE.FogExp2(0x0a1722, 0.0032);
+      const fog = new THREE.FogExp2(0x07121c, 0.0046);
       scene.fog = fog;
 
       const camera = new THREE.PerspectiveCamera(38, W / H, 0.15, 520);
@@ -145,7 +145,7 @@
       scene.add(crowd.group);
 
       const overlay = createOverlay2D(document.getElementById("hud"), vttCues);
-      const stormFogCol = new THREE.Color(0x0a1722);
+      const stormFogCol = new THREE.Color(0x07121c);
       const dawnFogCol = new THREE.Color(0x523f32);
 
       window.render = (t) => {
@@ -153,7 +153,7 @@
         const st = evaluateTimeline(clampedT, camera, isSheet);
 
         fog.color.lerpColors(stormFogCol, dawnFogCol, st.dawnMix);
-        fog.density = lerp(0.0032, 0.0024, st.dawnMix);
+        fog.density = lerp(0.0046, 0.0024, st.dawnMix);
 
         skyEnv.updateSkyAndLights(clampedT, st);
         terrain.updateTerrain(clampedT, st.wallRise);

@@ -87,26 +87,28 @@ export function createMosesAndStaff(tex) {
   belt.castShadow = true;
   torso.add(belt);
 
-  // Layered shoulder mantle positioned clear above back cloak seam
+  // Layered shoulder mantle overlapping cloak top cleanly (no gap!)
   const capeShoulder = new THREE.Mesh(
-    new THREE.SphereGeometry(0.275, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.46),
+    new THREE.SphereGeometry(0.285, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.52),
     outerCloakMat
   );
-  capeShoulder.scale.set(1.12, 0.72, 0.96);
-  capeShoulder.position.set(0, 0.47, -0.04);
+  capeShoulder.scale.set(1.12, 0.78, 1.02);
+  capeShoulder.position.set(0, 0.47, -0.05);
   capeShoulder.castShadow = true;
   torso.add(capeShoulder);
 
-  function makeCloakPanel(width, length, segY = 10) {
-    const geo = new THREE.PlaneGeometry(width, length, 4, segY);
+  function makeCloakPanel(widthTop, widthBot, length, segX = 8, segY = 12) {
+    const geo = new THREE.PlaneGeometry(1.0, length, segX, segY);
     geo.translate(0, -length * 0.5, 0);
     const pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i++) {
-      const px = pos.getX(i);
+      const u = pos.getX(i); // -0.5 .. +0.5
       const py = pos.getY(i);
       const frac = -py / length;
-      pos.setX(i, px * (0.74 + frac * 0.54));
-      pos.setZ(i, -0.07 * Math.sin(frac * Math.PI) - frac * 0.15);
+      const w = lerp(widthTop, widthBot, frac);
+      const pleat = Math.sin(u * Math.PI * 6.0) * 0.032 * (0.3 + 0.7 * frac);
+      pos.setX(i, u * w);
+      pos.setZ(i, -0.06 * Math.sin(frac * Math.PI) - frac * 0.14 + pleat);
     }
     geo.computeVertexNormals();
     const mesh = new THREE.Mesh(geo, outerCloakMat);
@@ -114,13 +116,13 @@ export function createMosesAndStaff(tex) {
     return { mesh, baseGeoPos: new Float32Array(pos.array), length };
   }
 
-  // Offset backCloak cleanly to z = -0.25 so torso/belt never poke through!
-  const backCloak = makeCloakPanel(0.58, 1.34, 12);
-  backCloak.mesh.position.set(0, 0.48, -0.25);
+  // Tuck backCloak top inside shoulder mantle (y=0.51, z=-0.20) with pleated folds
+  const backCloak = makeCloakPanel(0.42, 0.74, 1.38, 8, 12);
+  backCloak.mesh.position.set(0, 0.51, -0.20);
   torso.add(backCloak.mesh);
 
-  const leftCloak = makeCloakPanel(0.34, 1.24, 10);
-  leftCloak.mesh.position.set(-0.24, 0.47, -0.06);
+  const leftCloak = makeCloakPanel(0.28, 0.44, 1.24, 6, 10);
+  leftCloak.mesh.position.set(-0.24, 0.48, -0.06);
   leftCloak.mesh.rotation.y = Math.PI * 0.44;
   torso.add(leftCloak.mesh);
 
