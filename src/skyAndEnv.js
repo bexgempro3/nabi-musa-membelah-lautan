@@ -48,49 +48,45 @@ const SKY_FRAG = /* glsl */ `
     float h = clamp(dir.y, -0.2, 1.0);
     float hPos = clamp(dir.y, 0.0, 1.0);
 
-    // Storm twilight palette -> radiant dawn palette
-    vec3 stormZenith = vec3(0.035, 0.068, 0.125);
-    vec3 stormMid = vec3(0.095, 0.215, 0.275);
-    vec3 stormHorizon = vec3(0.22, 0.28, 0.30);
+    vec3 stormZenith = vec3(0.014, 0.030, 0.064);
+    vec3 stormMid = vec3(0.035, 0.088, 0.135);
+    vec3 stormHorizon = vec3(0.075, 0.132, 0.168);
 
-    vec3 dawnZenith = vec3(0.11, 0.24, 0.38);
-    vec3 dawnMid = vec3(0.32, 0.44, 0.52);
-    vec3 dawnHorizon = vec3(0.94, 0.62, 0.29);
+    vec3 dawnZenith = vec3(0.09, 0.21, 0.35);
+    vec3 dawnMid = vec3(0.26, 0.38, 0.48);
+    vec3 dawnHorizon = vec3(0.86, 0.52, 0.22);
 
     vec3 zenith = mix(stormZenith, dawnZenith, uDawnMix);
     vec3 mid = mix(stormMid, dawnMid, uDawnMix);
     vec3 horizon = mix(stormHorizon, dawnHorizon, uDawnMix);
 
-    vec3 col = mix(horizon, mid, smoothstep(0.0, 0.24, hPos));
-    col = mix(col, zenith, smoothstep(0.20, 0.78, hPos));
+    vec3 col = mix(horizon, mid, smoothstep(0.0, 0.22, hPos));
+    col = mix(col, zenith, smoothstep(0.18, 0.72, hPos));
 
-    // Swirling storm clouds projected onto sky dome
-    vec2 cloudUV = dir.xz / (abs(dir.y) + 0.28);
+    vec2 cloudUV = dir.xz / (abs(dir.y) + 0.26);
     float cloud1 = fbm(cloudUV * 1.15 + vec2(uTime * 0.022, -uTime * 0.015));
     float cloud2 = fbm(cloudUV * 2.4 + vec2(-uTime * 0.035, uTime * 0.018));
-    float clouds = smoothstep(0.38, 0.78, cloud1 * 0.65 + cloud2 * 0.35);
+    float clouds = smoothstep(0.36, 0.78, cloud1 * 0.65 + cloud2 * 0.35);
 
-    vec3 cloudDark = mix(vec3(0.025, 0.048, 0.085), vec3(0.48, 0.36, 0.32), uDawnMix);
-    vec3 cloudEdge = mix(vec3(0.22, 0.36, 0.44), vec3(1.05, 0.74, 0.40), uDawnMix);
+    vec3 cloudDark = mix(vec3(0.010, 0.022, 0.044), vec3(0.42, 0.30, 0.26), uDawnMix);
+    vec3 cloudEdge = mix(vec3(0.13, 0.24, 0.32), vec3(0.95, 0.65, 0.32), uDawnMix);
     float eastAlign = max(0.0, dot(normalize(vec2(dir.x, dir.z + 0.0001)), vec2(0.0, 1.0)));
 
-    col = mix(col, cloudDark, clouds * mix(0.68, 0.26, uDawnMix) * smoothstep(0.02, 0.32, hPos));
-    col += cloudEdge * pow(clouds, 2.0) * (0.14 + 0.45 * uDawnMix) * (0.35 + 0.65 * eastAlign);
+    col = mix(col, cloudDark, clouds * mix(0.76, 0.28, uDawnMix) * smoothstep(0.02, 0.30, hPos));
+    col += cloudEdge * pow(clouds, 2.2) * (0.10 + 0.38 * uDawnMix + 0.18 * uPartBeam) * (0.25 + 0.75 * eastAlign);
 
-    // Distant storm lightning flash inside clouds
-    float boltMask = smoothstep(0.55, 0.85, cloud2) * smoothstep(0.08, 0.45, hPos);
-    col += vec3(0.55, 0.78, 0.98) * uLightning * boltMask * 1.4;
+    float boltMask = smoothstep(0.54, 0.84, cloud2) * smoothstep(0.08, 0.45, hPos);
+    col += vec3(0.48, 0.72, 0.96) * uLightning * boltMask * 1.5;
 
-    // Piercing eastern dawn glow / corridor break (+Z direction)
-    vec3 sunDir = normalize(vec3(0.0, mix(0.08, 0.16, uDawnMix), 1.0));
+    vec3 sunDir = normalize(vec3(0.0, mix(0.09, 0.16, uDawnMix), 1.0));
     float sunDot = max(0.0, dot(dir, sunDir));
-    float sunHalo = pow(sunDot, 12.0) * (0.28 + 1.15 * uDawnMix + 0.85 * uPartBeam);
-    float sunCore = pow(sunDot, 120.0) * (0.35 + 1.8 * max(uDawnMix, uPartBeam));
-    col += vec3(1.0, 0.78, 0.42) * sunHalo;
-    col += vec3(1.35, 1.15, 0.78) * sunCore;
+    float beamVis = clamp(uPartBeam * 0.85 + uDawnMix, 0.0, 1.0);
+    float sunHalo = pow(sunDot, 22.0) * (0.03 + 0.55 * uDawnMix + 0.42 * uPartBeam);
+    float sunCore = pow(sunDot, 140.0) * (0.02 + 0.75 * beamVis);
+    col += vec3(0.96, 0.62, 0.26) * sunHalo;
+    col += vec3(1.12, 0.86, 0.48) * sunCore;
 
-    // Below horizon blend
-    col = mix(col, stormZenith * 0.5, smoothstep(0.0, -0.15, h));
+    col = mix(col, stormZenith * 0.4, smoothstep(0.0, -0.15, h));
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -109,11 +105,11 @@ const SHAFT_FRAG = /* glsl */ `
   uniform float uTime;
   void main() {
     float edgeX = sin(vUv.x * 3.14159265);
-    edgeX = pow(max(0.0, edgeX), 1.8);
-    float fadeY = smoothstep(0.0, 0.22, vUv.y) * smoothstep(1.0, 0.18, vUv.y);
-    float shimmer = 0.85 + 0.15 * sin(vUv.x * 18.0 + uTime * 0.9);
+    edgeX = pow(max(0.0, edgeX), 2.2);
+    float fadeY = smoothstep(0.0, 0.24, vUv.y) * smoothstep(1.0, 0.22, vUv.y);
+    float shimmer = 0.86 + 0.14 * sin(vUv.x * 16.0 + uTime * 0.9);
     float alpha = edgeX * fadeY * shimmer * uIntensity;
-    vec3 col = mix(vec3(1.0, 0.80, 0.46), vec3(0.78, 0.95, 0.92), vUv.y * 0.35);
+    vec3 col = mix(vec3(0.95, 0.68, 0.34), vec3(0.55, 0.88, 0.86), vUv.y * 0.35);
     gl_FragColor = vec4(col, alpha);
   }
 `;
@@ -136,10 +132,8 @@ export function createSkyAndEnvironment(renderer) {
     side: THREE.BackSide,
     depthWrite: false,
   });
-  const skyMesh = new THREE.Mesh(skyGeo, skyMat);
-  group.add(skyMesh);
+  group.add(new THREE.Mesh(skyGeo, skyMat));
 
-  // Translucent divine light shafts breaking down through parted sea canyon
   const shaftUniforms = {
     uIntensity: { value: 0 },
     uTime: { value: 0 },
@@ -156,10 +150,10 @@ export function createSkyAndEnvironment(renderer) {
 
   const shaftsGroup = new THREE.Group();
   const shaftSpecs = [
-    { x: 0, z: 75, w: 22, h: 110, rotY: 0.15, tiltX: -0.22 },
-    { x: -3.5, z: 98, w: 18, h: 115, rotY: -0.45, tiltX: -0.20 },
-    { x: 3.5, z: 118, w: 18, h: 115, rotY: 0.52, tiltX: -0.24 },
-    { x: 0, z: 142, w: 26, h: 120, rotY: 0.0, tiltX: -0.18 },
+    { x: 0, z: 75, w: 18, h: 105, rotY: 0.15, tiltX: -0.22 },
+    { x: -3.0, z: 98, w: 15, h: 110, rotY: -0.45, tiltX: -0.20 },
+    { x: 3.0, z: 118, w: 15, h: 110, rotY: 0.52, tiltX: -0.24 },
+    { x: 0, z: 142, w: 20, h: 115, rotY: 0.0, tiltX: -0.18 },
   ];
   const shaftGeo = new THREE.PlaneGeometry(1, 1, 1, 1);
   for (const s of shaftSpecs) {
@@ -171,29 +165,28 @@ export function createSkyAndEnvironment(renderer) {
   }
   group.add(shaftsGroup);
 
-  // Build procedural HDR environment IBL once via PMREMGenerator
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(PALETTE.skyZenith);
+  envScene.background = new THREE.Color(0x091522);
 
-  const envUpper = new THREE.Mesh(
-    new THREE.SphereGeometry(20, 24, 16),
-    new THREE.MeshBasicMaterial({ color: 0x163242, side: THREE.BackSide })
+  envScene.add(
+    new THREE.Mesh(
+      new THREE.SphereGeometry(20, 24, 16),
+      new THREE.MeshBasicMaterial({ color: 0x0f2736, side: THREE.BackSide })
+    )
   );
-  envScene.add(envUpper);
 
-  // Warm horizon panel (+Z) and teal rim panels for specular reflections on wet rocks/bronze
   const horizonGlow = new THREE.Mesh(
-    new THREE.PlaneGeometry(24, 6),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(PALETTE.focalGold).multiplyScalar(2.8), side: THREE.DoubleSide })
+    new THREE.PlaneGeometry(24, 5),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(PALETTE.focalGold).multiplyScalar(2.0), side: THREE.DoubleSide })
   );
   horizonGlow.position.set(0, 2.5, 14);
   envScene.add(horizonGlow);
 
   const tealLeft = new THREE.Mesh(
     new THREE.PlaneGeometry(22, 10),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(0x288c96).multiplyScalar(1.6), side: THREE.DoubleSide })
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0x1f7682).multiplyScalar(1.25), side: THREE.DoubleSide })
   );
   tealLeft.position.set(-14, 3, 0);
   tealLeft.rotation.y = Math.PI * 0.5;
@@ -207,9 +200,8 @@ export function createSkyAndEnvironment(renderer) {
   const envTarget = pmrem.fromScene(envScene, 0.04);
   pmrem.dispose();
 
-  // Key directional light (warm eastern break) + storm sky hemisphere + subtle cool fill
-  const hemiLight = new THREE.HemisphereLight(0x3a6a82, 0x181512, 0.85);
-  const keyLight = new THREE.DirectionalLight(0xffcb82, 2.7);
+  const hemiLight = new THREE.HemisphereLight(0x285168, 0x16120e, 0.72);
+  const keyLight = new THREE.DirectionalLight(0xffc272, 2.3);
   keyLight.position.set(18, 34, 130);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(2048, 2048);
@@ -223,12 +215,11 @@ export function createSkyAndEnvironment(renderer) {
   keyLight.shadow.camera.top = sc;
   keyLight.shadow.camera.bottom = -sc;
 
-  const rimFill = new THREE.DirectionalLight(0x4ba3b3, 0.75);
+  const rimFill = new THREE.DirectionalLight(0x3a8999, 0.85);
   rimFill.position.set(-45, 28, -35);
 
   group.add(hemiLight, keyLight, keyLight.target, rimFill);
 
-  // Staff miracle burst point light
   const miracleLight = new THREE.PointLight(PALETTE.focalGold, 0, 55, 1.6);
   miracleLight.position.set(0, 2.2, -1.5);
   group.add(miracleLight);
@@ -240,17 +231,16 @@ export function createSkyAndEnvironment(renderer) {
     skyUniforms.uLightning.value = lightning;
 
     shaftUniforms.uTime.value = t;
-    shaftUniforms.uIntensity.value = Math.max(0, partBeam * 0.24 + dawnMix * 0.14);
-    shaftsGroup.visible = shaftUniforms.uIntensity.value > 0.005;
+    shaftUniforms.uIntensity.value = Math.max(0, partBeam * 0.13 + dawnMix * 0.07);
+    shaftsGroup.visible = shaftUniforms.uIntensity.value > 0.004;
 
-    // Move tight directional shadow frustum cleanly around active focal Z
     keyLight.target.position.set(0, 0, focusZ);
     keyLight.position.set(16, 26 + dawnMix * 12, focusZ + 85);
-    keyLight.intensity = 2.3 + partBeam * 1.1 + dawnMix * 1.2 + lightning * 1.4;
-    keyLight.color.setHex(lightning > 0.25 ? 0xd2ebff : dawnMix > 0.5 ? 0xffd592 : 0xffb86a);
+    keyLight.intensity = 2.1 + partBeam * 0.80 + dawnMix * 1.05 + lightning * 1.3;
+    keyLight.color.setHex(lightning > 0.25 ? 0xd2ebff : dawnMix > 0.5 ? 0xffd592 : 0xffb664);
 
-    hemiLight.intensity = 0.72 + dawnMix * 0.55 + partBeam * 0.25;
-    rimFill.intensity = 0.70 + lightning * 1.3;
+    hemiLight.intensity = 0.64 + dawnMix * 0.48 + partBeam * 0.20;
+    rimFill.intensity = 0.78 + lightning * 1.25;
 
     miracleLight.intensity = miraclePulse * 48.0;
   }

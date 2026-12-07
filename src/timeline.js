@@ -152,25 +152,25 @@ export function evaluateTimeline(t, camera, isSheet = false) {
   if (isSheet) {
     // Model-sheet diagnostic framing when ?sheet=1
     if (t < 20) {
-      // Tile 1: Close inspection on Prophet Musa & Wooden Staff
-      fov = 30;
-      _camPos.set(1.9, groundY(1.9, mosesZ - 2.3) + 1.45, mosesZ - 2.3);
-      _camTarget.set(mosesX, groundY(mosesX, mosesZ) + 1.15, mosesZ);
+      // Tile 1: Close inspection on Prophet Musa & Wooden Staff (full figure framed!)
+      fov = 36;
+      _camPos.set(2.2, groundY(2.2, mosesZ - 3.3) + 1.35, mosesZ - 3.3);
+      _camTarget.set(mosesX, groundY(mosesX, mosesZ) + 1.05, mosesZ);
     } else if (t < 42) {
-      // Tile 2: Close inspection on Pharaoh's Bronze Chariot & Steeds
+      // Tile 2: Close inspection on Pharaoh's Bronze Chariot & Articulated Steeds
       fov = 34;
-      _camPos.set(5.4, groundY(5.4, chariotFrontZ + 4.8) + 2.1, chariotFrontZ + 4.8);
-      _camTarget.set(0.0, groundY(0, chariotFrontZ) + 1.0, chariotFrontZ + 0.5);
-    } else if (t < 60) {
+      _camPos.set(5.2, groundY(5.2, chariotFrontZ + 4.8) + 2.0, chariotFrontZ + 4.8);
+      _camTarget.set(0.0, groundY(0, chariotFrontZ) + 1.05, chariotFrontZ + 0.8);
+    } else if (t < 53) {
       // Tile 3: Monumental 44m Parted Sea Walls & Seabed Corridor
-      fov = 44;
-      _camPos.set(0.0, groundY(0, 32) + 5.5, 32);
-      _camTarget.set(0, 12.0, 96);
+      fov = 46;
+      _camPos.set(0.0, groundY(0, 22) + 4.8, 22);
+      _camTarget.set(0, 14.0, 96);
     } else {
-      // Tile 4: Lantern-bearing Caravan inside the Canyon
-      fov = 34;
-      _camPos.set(-4.2, groundY(-4.2, 92) + 2.0, 92);
-      _camTarget.set(0.5, groundY(0.5, 76) + 1.4, 76);
+      // Tile 4: Lantern-bearing Caravan walking inside the Canyon (at t=57.5s, crowd spans z=32..82)
+      fov = 36;
+      _camPos.set(-3.8, groundY(-3.8, 86) + 2.1, 86);
+      _camTarget.set(0.5, groundY(0.5, 58) + 1.4, 58);
     }
     focusZ = _camTarget.z;
   } else if (t < 14.5) {

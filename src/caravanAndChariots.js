@@ -1,15 +1,11 @@
 import * as THREE from "three";
 import { PALETTE, WORLD, clamp, groundY, lerp, mulberry32, smoothstep } from "./constants.js";
 
-/**
- * Builds the Israelite caravan (instanced robed travelers + warm glowing reed lanterns)
- * and Pharaoh's 6 bronze war chariots with rotating spoked wheels & trailing dust plumes.
- */
 export function createCaravanAndChariots(tex) {
   const group = new THREE.Group();
 
   // =========================================================================
-  // 1. Israelite Caravan (54 robed figures + 28 glowing reed lanterns)
+  // 1. Israelite Caravan (54 robed travelers + 28 glowing reed lanterns)
   // =========================================================================
   const personCount = 54;
   const lanternCount = 28;
@@ -55,10 +51,10 @@ export function createCaravanAndChariots(tex) {
   const crowdSeeds = Array.from({ length: personCount }, (_, i) => {
     bodyInst.setColorAt(i, robeSwatches[i % robeSwatches.length]);
     return {
-      laneX: (rng() * 2 - 1) * 7.8,
+      laneX: (rng() * 2 - 1) * 7.6,
       campX: -15.5 + rng() * 27.0,
       campZ: -19.5 + rng() * 14.5,
-      rankOffset: (i / personCount) * 42.0 + (rng() - 0.5) * 2.5,
+      rankOffset: (i / personCount) * 44.0 + (rng() - 0.5) * 2.5,
       scaleY: 0.86 + rng() * 0.22,
       phase: rng() * Math.PI * 2,
       hasLantern: i < lanternCount,
@@ -66,7 +62,6 @@ export function createCaravanAndChariots(tex) {
   });
   bodyInst.instanceColor.needsUpdate = true;
 
-  // Lantern poles & glowing warm flame cores
   const poleGeo = new THREE.CylinderGeometry(0.018, 0.022, 1.95, 6);
   poleGeo.translate(0, 0.975, 0);
   const poleMat = new THREE.MeshStandardMaterial({ color: 0x4d3420, roughness: 0.85 });
@@ -80,16 +75,15 @@ export function createCaravanAndChariots(tex) {
 
   group.add(bodyInst, headInst, poleInst, flameInst);
 
-  // 3 localized warm PointLights carried by the caravan
   const caravanLights = [
-    new THREE.PointLight(0xffa445, 5.5, 22, 1.8),
-    new THREE.PointLight(0xff9b38, 5.5, 22, 1.8),
-    new THREE.PointLight(0xffad4e, 5.5, 22, 1.8),
+    new THREE.PointLight(0xffa445, 7.5, 26, 1.7),
+    new THREE.PointLight(0xff9b38, 7.5, 26, 1.7),
+    new THREE.PointLight(0xffad4e, 7.5, 26, 1.7),
   ];
   for (const pl of caravanLights) group.add(pl);
 
   // =========================================================================
-  // 2. Pharaoh's 6 War Chariots (Bronze cabs, rotating spoked wheels, steeds, banners)
+  // 2. Pharaoh's 6 War Chariots (Bronze cabs, spoked wheels, sculpted steeds)
   // =========================================================================
   const chariotWoodMat = new THREE.MeshStandardMaterial({
     color: PALETTE.chariotDarkWood,
@@ -106,8 +100,13 @@ export function createCaravanAndChariots(tex) {
     roughness: 0.34,
   });
   const steedMat = new THREE.MeshStandardMaterial({
-    color: 0x1e1815,
-    roughness: 0.65,
+    color: 0x4a2c1d,
+    roughness: 0.76,
+    metalness: 0.05,
+  });
+  const maneMat = new THREE.MeshStandardMaterial({
+    color: 0x1a120e,
+    roughness: 0.90,
   });
   const armorMat = new THREE.MeshStandardMaterial({
     color: 0x26211e,
@@ -142,11 +141,108 @@ export function createCaravanAndChariots(tex) {
     return wheel;
   }
 
+  function buildArticulatedHorse(hx) {
+    const hGrp = new THREE.Group();
+    hGrp.position.set(hx, 0, 2.55);
+
+    // Sculpted barrel chest + contoured haunches via LatheGeometry rotated horizontal
+    const bodyPts = [
+      new THREE.Vector2(0.02, -0.68),
+      new THREE.Vector2(0.24, -0.52),
+      new THREE.Vector2(0.29, -0.22),
+      new THREE.Vector2(0.25, 0.10),
+      new THREE.Vector2(0.30, 0.45),
+      new THREE.Vector2(0.22, 0.68),
+      new THREE.Vector2(0.04, 0.76),
+    ];
+    const bodyGeo = new THREE.LatheGeometry(bodyPts, 14);
+    bodyGeo.rotateX(Math.PI * 0.5);
+    const bodyMesh = new THREE.Mesh(bodyGeo, steedMat);
+    bodyMesh.scale.set(0.88, 1.05, 1.0);
+    bodyMesh.position.set(0, 1.12, 0);
+    bodyMesh.castShadow = true;
+    hGrp.add(bodyMesh);
+
+    // Bronze chest strap
+    const harness = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.024, 6, 16), bronzeMat);
+    harness.position.set(0, 1.15, 0.46);
+    hGrp.add(harness);
+
+    // Tapered muscular neck + mane ridge + sculpted equine head
+    const neckPts = [
+      new THREE.Vector2(0.21, 0.0),
+      new THREE.Vector2(0.16, 0.35),
+      new THREE.Vector2(0.12, 0.72),
+    ];
+    const neckMesh = new THREE.Mesh(new THREE.LatheGeometry(neckPts, 12), steedMat);
+    neckMesh.rotation.x = 0.58;
+    neckMesh.position.set(0, 1.24, 0.46);
+    neckMesh.castShadow = true;
+    hGrp.add(neckMesh);
+
+    const maneMesh = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.58, 0.11), maneMat);
+    maneMesh.rotation.x = 0.58;
+    maneMesh.position.set(0, 1.48, 0.58);
+    hGrp.add(maneMesh);
+
+    // Equine head (skull + tapered muzzle + ears)
+    const headGrp = new THREE.Group();
+    headGrp.position.set(0, 1.72, 0.88);
+    headGrp.rotation.x = 0.48;
+    const skull = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.28), steedMat);
+    const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.095, 0.34, 10), steedMat);
+    muzzle.rotation.x = Math.PI * 0.5;
+    muzzle.position.set(0, -0.02, 0.24);
+    const earL = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.11, 6), steedMat);
+    earL.position.set(-0.055, 0.12, -0.06);
+    const earR = earL.clone();
+    earR.position.x = 0.055;
+    headGrp.add(skull, muzzle, earL, earR);
+    hGrp.add(headGrp);
+
+    // Flowing dark tail
+    const tailMesh = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.62, 8), maneMat);
+    tailMesh.rotation.x = -0.35;
+    tailMesh.position.set(0, 0.98, -0.78);
+    hGrp.add(tailMesh);
+
+    // Articulated 2-segment legs (upperLeg -> knee -> lowerLeg + hoof)
+    const upperGeo = new THREE.CylinderGeometry(0.072, 0.052, 0.48, 8);
+    upperGeo.translate(0, -0.24, 0);
+    const lowerGeo = new THREE.CylinderGeometry(0.046, 0.036, 0.46, 8);
+    lowerGeo.translate(0, -0.23, 0);
+    const hoofGeo = new THREE.CylinderGeometry(0.044, 0.052, 0.07, 8);
+    hoofGeo.translate(0, -0.47, 0.01);
+
+    function makeLegPair(zOff) {
+      const pair = [];
+      for (const lx of [-0.14, 0.14]) {
+        const hip = new THREE.Group();
+        hip.position.set(lx, 0.96, zOff);
+        const up = new THREE.Mesh(upperGeo, steedMat);
+        up.castShadow = true;
+        hip.add(up);
+        const knee = new THREE.Group();
+        knee.position.set(0, -0.46, 0);
+        hip.add(knee);
+        knee.add(new THREE.Mesh(lowerGeo, steedMat));
+        knee.add(new THREE.Mesh(hoofGeo, maneMat));
+        hGrp.add(hip);
+        pair.push({ hip, knee });
+      }
+      return pair;
+    }
+
+    const frontLegs = makeLegPair(0.45);
+    const backLegs = makeLegPair(-0.44);
+
+    return { hGrp, frontLegs, backLegs };
+  }
+
   function buildChariotUnit(index) {
     const unit = new THREE.Group();
     const wr = WORLD.chariotWheelRadius;
 
-    // Axle & twin spoked wheels
     const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.82, 10), bronzeMat);
     axle.rotation.z = Math.PI * 0.5;
     axle.position.set(0, wr, 0);
@@ -158,7 +254,6 @@ export function createCaravanAndChariots(tex) {
     wheelR.position.set(0.90, wr, 0);
     unit.add(wheelL, wheelR);
 
-    // D-shaped curved Egyptian cab
     const cabBody = new THREE.Mesh(
       new THREE.CylinderGeometry(0.76, 0.72, 0.92, 16, 1, true, -Math.PI * 0.5, Math.PI),
       chariotWoodMat
@@ -167,10 +262,7 @@ export function createCaravanAndChariots(tex) {
     cabBody.castShadow = true;
     unit.add(cabBody);
 
-    const cabRim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.76, 0.045, 8, 20, Math.PI),
-      bronzeMat
-    );
+    const cabRim = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.045, 8, 20, Math.PI), bronzeMat);
     cabRim.rotation.x = Math.PI * 0.5;
     cabRim.rotation.z = -Math.PI * 0.5;
     cabRim.position.set(0, wr + 0.90, 0.08);
@@ -180,50 +272,14 @@ export function createCaravanAndChariots(tex) {
     cabFloor.position.set(0, wr + 0.02, 0.14);
     unit.add(cabFloor);
 
-    // Draft pole forward to horses
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.044, 2.55, 8), chariotWoodMat);
     pole.rotation.x = Math.PI * 0.48;
     pole.position.set(0, wr + 0.18, 1.35);
     unit.add(pole);
 
-    // Two stylized warhorses pulling in front
-    const horses = [];
-    for (const hx of [-0.46, 0.46]) {
-      const hGrp = new THREE.Group();
-      hGrp.position.set(hx, 0, 2.55);
+    const horses = [buildArticulatedHorse(-0.48), buildArticulatedHorse(0.48)];
+    for (const h of horses) unit.add(h.hGrp);
 
-      const torsoH = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.95, 6, 12), steedMat);
-      torsoH.rotation.x = Math.PI * 0.5;
-      torsoH.position.set(0, 1.12, 0);
-      torsoH.castShadow = true;
-      hGrp.add(torsoH);
-
-      const neckH = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 0.72, 10), steedMat);
-      neckH.rotation.x = 0.55;
-      neckH.position.set(0, 1.48, 0.56);
-      hGrp.add(neckH);
-
-      const headH = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.46, 10), steedMat);
-      headH.rotation.x = Math.PI * 0.68;
-      headH.position.set(0, 1.66, 0.85);
-      hGrp.add(headH);
-
-      const frontLegs = new THREE.Group();
-      frontLegs.position.set(0, 0.95, 0.42);
-      const backLegs = new THREE.Group();
-      backLegs.position.set(0, 0.95, -0.42);
-      const legGeo = new THREE.CylinderGeometry(0.06, 0.042, 0.95, 8);
-      legGeo.translate(0, -0.475, 0);
-      for (const lx of [-0.14, 0.14]) {
-        frontLegs.add(new THREE.Mesh(legGeo, steedMat).translateX(lx));
-        backLegs.add(new THREE.Mesh(legGeo, steedMat).translateX(lx));
-      }
-      hGrp.add(frontLegs, backLegs);
-      unit.add(hGrp);
-      horses.push({ hGrp, frontLegs, backLegs });
-    }
-
-    // Armored driver & spearman inside cab
     const soldierBody = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.22, 1.15, 10), armorMat);
     soldierBody.position.set(-0.22, wr + 0.65, 0.05);
     soldierBody.castShadow = true;
@@ -231,13 +287,11 @@ export function createCaravanAndChariots(tex) {
     soldierHead.position.set(-0.22, wr + 1.32, 0.05);
     unit.add(soldierBody, soldierHead);
 
-    // Tall bronze-tipped spear angled forward
     const spear = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 2.55, 6), chariotWoodMat);
     spear.rotation.x = 0.58;
     spear.position.set(0.24, wr + 1.18, 0.42);
     unit.add(spear);
 
-    // Battle banner fluttering from rear corner
     const bannerPole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.25, 6), bronzeMat);
     bannerPole.position.set(0.55, wr + 1.12, -0.18);
     unit.add(bannerPole);
@@ -249,7 +303,6 @@ export function createCaravanAndChariots(tex) {
     bannerMesh.rotation.y = Math.PI * 0.5;
     unit.add(bannerMesh);
 
-    // Warm torch mounted on lead chariots
     const torchCore = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.11, 0),
       new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff9b38).multiplyScalar(2.6) })
@@ -279,19 +332,16 @@ export function createCaravanAndChariots(tex) {
   ];
   const chariots = chariotSpecs.map((_, idx) => buildChariotUnit(idx));
 
-  // Chariot warm pursuit light on lead chariot
   const pursuitLight = new THREE.PointLight(0xff8428, 12.0, 42, 1.5);
   group.add(pursuitLight);
 
-  // =========================================================================
-  // 3. Kicked-up Desert Dust Plume Particles (320 Instanced Sprites)
-  // =========================================================================
-  const dustCount = 320;
+  // Restrained wheel-kick dust plumes
+  const dustCount = 260;
   const dustMat = new THREE.MeshBasicMaterial({
     map: tex.spraySprite,
     color: PALETTE.dustOchre,
     transparent: true,
-    opacity: 0.34,
+    opacity: 0.17,
     depthWrite: false,
   });
   const dustInst = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), dustMat, dustCount);
@@ -301,9 +351,9 @@ export function createCaravanAndChariots(tex) {
   const dustSeeds = Array.from({ length: dustCount }, (_, i) => ({
     chariotIdx: i % chariots.length,
     phase: rng(),
-    spreadX: (rng() - 0.5) * 3.4,
-    speed: 0.55 + rng() * 0.65,
-    scale: 1.8 + rng() * 3.2,
+    spreadX: (rng() - 0.5) * 2.4,
+    speed: 0.65 + rng() * 0.65,
+    scale: 1.0 + rng() * 1.8,
   }));
 
   const dummy = new THREE.Object3D();
@@ -318,7 +368,6 @@ export function createCaravanAndChariots(tex) {
       wallRise,
     } = state;
 
-    // --- Update Caravan ---
     let lightSumZ = 0;
     let lightSamples = 0;
     for (let i = 0; i < personCount; i++) {
@@ -326,20 +375,17 @@ export function createCaravanAndChariots(tex) {
       let px, pz, yaw;
 
       if (caravanMarchProgress <= 0.001) {
-        // Huddled nervously on western shore behind Musa
         px = c.campX + Math.sin(t * 1.4 + c.phase) * 0.12 * caravanPanic;
         pz = c.campZ;
-        yaw = lerp(0.15, Math.PI * 0.85, caravanPanic); // turn back toward oncoming chariots during S2
+        yaw = lerp(0.15, Math.PI * 0.85, caravanPanic);
       } else {
-        // March cleanly down the corridor lane (-8..+8m) onto eastern dawn cliff (+164..+188m)
-        const targetZ = 166 + (c.rankOffset * 0.32);
+        const targetZ = 166 + c.rankOffset * 0.34;
         const startZ = c.campZ;
-        const localP = clamp(caravanMarchProgress * 1.18 - (c.rankOffset / 45.0) * 0.24, 0, 1);
+        const localP = clamp(caravanMarchProgress * 1.15 - (c.rankOffset / 45.0) * 0.22, 0, 1);
         pz = lerp(startZ, targetZ, localP);
-        // Funnel smoothly from wide shore camp into seabed corridor (|x| <= 8.5)
         const inCanyon = smoothstep(-6, 12, pz) * (1 - smoothstep(154, 168, pz));
         px = lerp(c.campX * 0.72, c.laneX, inCanyon);
-        yaw = localP < 0.98 ? 0 : Math.PI; // face sea once safely on eastern cliff in S7
+        yaw = localP < 0.98 ? 0 : Math.PI;
       }
 
       const gy = groundY(px, pz);
@@ -364,8 +410,7 @@ export function createCaravanAndChariots(tex) {
         dummy.updateMatrix();
         poleInst.setMatrixAt(i, dummy.matrix);
 
-        // Flame tip at top of 1.95m pole
-        const flicker = 0.85 + 0.25 * Math.sin(t * 14.0 + c.phase * 3.0);
+        const flicker = 0.88 + 0.22 * Math.sin(t * 14.0 + c.phase * 3.0);
         dummy.position.set(lx + Math.sin(poleTilt) * 0.1, gy + bob + 1.98, lz + Math.sin(poleTilt) * 0.1);
         dummy.rotation.set(0, t * 2.0 + c.phase, 0);
         dummy.scale.setScalar(flicker);
@@ -386,28 +431,23 @@ export function createCaravanAndChariots(tex) {
     caravanLights[1].position.set(1, groundY(1, avgZ) + 2.8, avgZ);
     caravanLights[2].position.set(4, groundY(4, avgZ + 7) + 2.6, avgZ + 7);
 
-    // --- Update Chariots ---
-    // Cumulative travel distance proxy so wheel rotation matches motion cleanly
     const wheelAngle = (chariotFrontZ + 95) / WORLD.chariotWheelRadius;
     const dustFade = clamp(chariotSpeedFactor, 0, 1) * (1 - smoothstep(0.15, 0.7, chariotSubmerged));
-    dustMat.opacity = 0.34 * dustFade;
+    dustMat.opacity = 0.17 * dustFade;
 
     for (let idx = 0; idx < chariots.length; idx++) {
       const ch = chariots[idx];
       const spec = chariotSpecs[idx];
-      // Narrow formation inside seabed corridor so outer chariots stay cleanly clear of water walls!
       const inCorridor = smoothstep(-10, 8, chariotFrontZ);
       const cx = spec.x * lerp(1.0, 0.56, inCorridor);
       const cz = chariotFrontZ + spec.zOff;
       const gy = groundY(cx, cz);
 
-      // Terrain slope pitch so wheels kiss dunes & seabed cleanly
       const gyFront = groundY(cx, cz + 1.4);
       const gyBack = groundY(cx, cz - 1.4);
       const terrainPitch = -Math.atan2(gyFront - gyBack, 2.8);
       const jolt = Math.sin(t * 16.0 + ch.phase) * 0.035 * chariotSpeedFactor;
 
-      // Sink & tumble smoothly when engulfed by collapsing sea walls
       const sinkY = chariotSubmerged * -4.2;
       const tumbleRot = chariotSubmerged * ((idx % 2 === 0 ? 1 : -1) * 0.55);
 
@@ -415,19 +455,24 @@ export function createCaravanAndChariots(tex) {
       ch.unit.rotation.set(terrainPitch + tumbleRot * 0.4, 0, tumbleRot);
       ch.unit.visible = chariotSubmerged < 0.95;
 
-      // Spoked wheel spin locked to distance traveled
       ch.wheelL.rotation.x = wheelAngle;
       ch.wheelR.rotation.x = wheelAngle;
 
-      // Gallop leg animation
       const gallop = t * 11.5 * Math.max(0.25, chariotSpeedFactor) + ch.phase;
       for (const h of ch.horses) {
-        h.frontLegs.rotation.x = Math.sin(gallop) * 0.58 * chariotSpeedFactor;
-        h.backLegs.rotation.x = Math.sin(gallop + Math.PI * 0.85) * 0.55 * chariotSpeedFactor;
+        for (let li = 0; li < 2; li++) {
+          const ph = gallop + li * 0.55;
+          const fSwing = Math.sin(ph) * 0.62 * chariotSpeedFactor;
+          h.frontLegs[li].hip.rotation.x = fSwing;
+          h.frontLegs[li].knee.rotation.x = Math.max(0, -fSwing * 0.9 + 0.15) * chariotSpeedFactor;
+
+          const bSwing = Math.sin(ph + Math.PI * 0.85) * 0.58 * chariotSpeedFactor;
+          h.backLegs[li].hip.rotation.x = bSwing;
+          h.backLegs[li].knee.rotation.x = -Math.max(0, bSwing * 0.6) * chariotSpeedFactor;
+        }
         h.hGrp.position.y = Math.abs(Math.sin(gallop)) * 0.09 * chariotSpeedFactor;
       }
 
-      // Billowing crimson war banner
       const bPos = ch.bannerMesh.geometry.attributes.position;
       const bBase = ch.bannerBase;
       for (let vi = 0; vi < bPos.count; vi++) {
@@ -443,7 +488,6 @@ export function createCaravanAndChariots(tex) {
     pursuitLight.position.set(0, groundY(0, chariotFrontZ) + 2.5, chariotFrontZ + 1.5);
     pursuitLight.intensity = 14.0 * (1 - smoothstep(0.1, 0.7, chariotSubmerged));
 
-    // Update trailing dust plumes behind chariots
     for (let i = 0; i < dustCount; i++) {
       const d = dustSeeds[i];
       if (dustFade < 0.02 || wallRise > 0.85) {
@@ -455,12 +499,12 @@ export function createCaravanAndChariots(tex) {
         const cx = spec.x * lerp(1.0, 0.56, inCorridor);
         const cz = chariotFrontZ + spec.zOff;
         const life = (t * d.speed + d.phase) % 1.0;
-        const dz = cz - 1.2 - life * 11.5;
-        const dx = cx + d.spreadX * (0.4 + life * 1.1);
-        const dy = groundY(dx, dz) + 0.35 + life * 3.2;
-        const sc = d.scale * (0.5 + life * 1.5) * dustFade;
+        const dz = cz - 1.1 - life * 8.5;
+        const dx = cx + d.spreadX * (0.4 + life * 0.9);
+        const dy = groundY(dx, dz) + 0.25 + life * 1.9;
+        const sc = d.scale * (0.45 + life * 1.2) * dustFade;
         dummy.position.set(dx, dy, dz);
-        dummy.scale.set(sc, sc * 0.8, 1);
+        dummy.scale.set(sc, sc * 0.75, 1);
         dummy.quaternion.copy(camera.quaternion);
       }
       dummy.updateMatrix();

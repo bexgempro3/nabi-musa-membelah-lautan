@@ -80,19 +80,23 @@ export function createMaterialTextures() {
       for (let x = 0; x < sandSize; x++) {
         const idx = y * sandSize + x;
         const n = sandN[idx];
-        const ripple = 0.5 + 0.5 * Math.sin((y / sandSize) * Math.PI * 26 + n * 4.5);
-        const grain = n * 0.7 + ripple * 0.3;
+        const u = x / sandSize;
+        const v = y / sandSize;
+        const warp = n * 3.8 + 0.45 * Math.sin(u * Math.PI * 4.0);
+        const ripple = 0.5 + 0.5 * Math.sin((v * 14.0 + u * 3.0) * Math.PI * 2.0 + warp);
+        const fineGrain = ((x * 73856093) ^ (y * 19349663)) & 255;
+        const grain = n * 0.62 + ripple * 0.24 + (fineGrain / 255) * 0.14;
         const p = idx * 4;
-        ia.data[p] = Math.round(128 + grain * 44);
-        ia.data[p + 1] = Math.round(98 + grain * 36);
-        ia.data[p + 2] = Math.round(66 + grain * 26);
+        ia.data[p] = Math.round(118 + grain * 52);
+        ia.data[p + 1] = Math.round(88 + grain * 42);
+        ia.data[p + 2] = Math.round(58 + grain * 30);
         ia.data[p + 3] = 255;
 
-        const rVal = Math.round(215 + (1 - ripple) * 32);
+        const rVal = Math.round(218 + (1 - ripple) * 28);
         ir.data[p] = ir.data[p + 1] = ir.data[p + 2] = rVal;
         ir.data[p + 3] = 255;
 
-        const bVal = Math.round(95 + ripple * 110 + n * 40);
+        const bVal = Math.round(92 + ripple * 75 + n * 55 + (fineGrain / 255) * 24);
         ib.data[p] = ib.data[p + 1] = ib.data[p + 2] = Math.min(255, bVal);
         ib.data[p + 3] = 255;
       }

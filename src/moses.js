@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { PALETTE, clamp, groundY, lerp, smoothstep } from "./constants.js";
+import { PALETTE, clamp, groundY, lerp } from "./constants.js";
 
 export function createMosesAndStaff(tex) {
   const root = new THREE.Group();
@@ -46,25 +46,21 @@ export function createMosesAndStaff(tex) {
     roughness: 0.90,
   });
 
-  // Lower skirted tunic / legs rooted at pelvis (y = 0.94)
   const pelvis = new THREE.Group();
   pelvis.position.set(0, 0.94, 0);
   root.add(pelvis);
 
-  // Sculpted Lathe robe skirt (reaches from pelvis down to ankle y=-0.88)
   const skirtPts = [
     new THREE.Vector2(0.28, -0.88),
     new THREE.Vector2(0.25, -0.58),
     new THREE.Vector2(0.20, -0.22),
     new THREE.Vector2(0.18, 0.04),
   ];
-  const skirtGeo = new THREE.LatheGeometry(skirtPts, 24);
-  const skirtMesh = new THREE.Mesh(skirtGeo, innerRobeMat);
+  const skirtMesh = new THREE.Mesh(new THREE.LatheGeometry(skirtPts, 24), innerRobeMat);
   skirtMesh.castShadow = true;
   skirtMesh.receiveShadow = true;
   pelvis.add(skirtMesh);
 
-  // Sandaled feet anchored at local y = 0
   const footGeo = new THREE.BoxGeometry(0.11, 0.07, 0.24);
   const leftFoot = new THREE.Mesh(footGeo, beardMat);
   leftFoot.position.set(-0.11, -0.905, 0.04);
@@ -72,39 +68,35 @@ export function createMosesAndStaff(tex) {
   rightFoot.position.set(0.11, -0.905, 0.04);
   pelvis.add(leftFoot, rightFoot);
 
-  // Upper torso
   const torso = new THREE.Group();
   pelvis.add(torso);
 
   const torsoPts = [
     new THREE.Vector2(0.17, 0.0),
-    new THREE.Vector2(0.16, 0.16),
-    new THREE.Vector2(0.22, 0.42),
-    new THREE.Vector2(0.20, 0.53),
+    new THREE.Vector2(0.155, 0.16),
+    new THREE.Vector2(0.205, 0.42),
+    new THREE.Vector2(0.19, 0.53),
     new THREE.Vector2(0.08, 0.58),
   ];
-  const torsoGeo = new THREE.LatheGeometry(torsoPts, 24);
-  const torsoMesh = new THREE.Mesh(torsoGeo, innerRobeMat);
+  const torsoMesh = new THREE.Mesh(new THREE.LatheGeometry(torsoPts, 24), innerRobeMat);
   torsoMesh.castShadow = true;
   torso.add(torsoMesh);
 
-  // Woven sash belt
   const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.182, 0.10, 20), outerCloakMat);
   belt.position.y = 0.08;
   belt.castShadow = true;
   torso.add(belt);
 
-  // Layered shoulder mantle
+  // Layered shoulder mantle positioned clear above back cloak seam
   const capeShoulder = new THREE.Mesh(
-    new THREE.SphereGeometry(0.255, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.46),
+    new THREE.SphereGeometry(0.275, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.46),
     outerCloakMat
   );
-  capeShoulder.scale.set(1.12, 0.72, 0.92);
-  capeShoulder.position.set(0, 0.46, -0.02);
+  capeShoulder.scale.set(1.12, 0.72, 0.96);
+  capeShoulder.position.set(0, 0.47, -0.04);
   capeShoulder.castShadow = true;
   torso.add(capeShoulder);
 
-  // Articulated flowing outer cloak panels (back + left/right drapes)
   function makeCloakPanel(width, length, segY = 10) {
     const geo = new THREE.PlaneGeometry(width, length, 4, segY);
     geo.translate(0, -length * 0.5, 0);
@@ -113,9 +105,8 @@ export function createMosesAndStaff(tex) {
       const px = pos.getX(i);
       const py = pos.getY(i);
       const frac = -py / length;
-      // Curve gently outward and flare at bottom hem
-      pos.setX(i, px * (0.72 + frac * 0.55));
-      pos.setZ(i, -0.05 * Math.sin(frac * Math.PI) - frac * 0.12);
+      pos.setX(i, px * (0.74 + frac * 0.54));
+      pos.setZ(i, -0.07 * Math.sin(frac * Math.PI) - frac * 0.15);
     }
     geo.computeVertexNormals();
     const mesh = new THREE.Mesh(geo, outerCloakMat);
@@ -123,16 +114,16 @@ export function createMosesAndStaff(tex) {
     return { mesh, baseGeoPos: new Float32Array(pos.array), length };
   }
 
-  const backCloak = makeCloakPanel(0.56, 1.32, 12);
-  backCloak.mesh.position.set(0, 0.48, -0.17);
+  // Offset backCloak cleanly to z = -0.25 so torso/belt never poke through!
+  const backCloak = makeCloakPanel(0.58, 1.34, 12);
+  backCloak.mesh.position.set(0, 0.48, -0.25);
   torso.add(backCloak.mesh);
 
-  const leftCloak = makeCloakPanel(0.32, 1.24, 10);
-  leftCloak.mesh.position.set(-0.23, 0.47, -0.04);
-  leftCloak.mesh.rotation.y = Math.PI * 0.42;
+  const leftCloak = makeCloakPanel(0.34, 1.24, 10);
+  leftCloak.mesh.position.set(-0.24, 0.47, -0.06);
+  leftCloak.mesh.rotation.y = Math.PI * 0.44;
   torso.add(leftCloak.mesh);
 
-  // Head & dignified turban/headwrap
   const headGroup = new THREE.Group();
   headGroup.position.set(0, 0.59, 0.01);
   torso.add(headGroup);
@@ -148,7 +139,6 @@ export function createMosesAndStaff(tex) {
   beardMesh.position.set(0, 0.02, 0.055);
   headGroup.add(beardMesh);
 
-  // Layered Imamah turban + draped back veil
   const turbanBase = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.044, 12, 22), headwrapMat);
   turbanBase.rotation.x = Math.PI * 0.5;
   turbanBase.rotation.y = 0.1;
@@ -162,11 +152,13 @@ export function createMosesAndStaff(tex) {
   turbanCrown.castShadow = true;
   headGroup.add(turbanCrown);
 
-  const neckVeil = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 0.26, 16, 1, true, Math.PI * 0.55, Math.PI * 0.9), headwrapMat);
+  const neckVeil = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.11, 0.16, 0.26, 16, 1, true, Math.PI * 0.55, Math.PI * 0.9),
+    headwrapMat
+  );
   neckVeil.position.set(0, 0.05, -0.02);
   headGroup.add(neckVeil);
 
-  // Articulated Arms (ZYX order for natural shoulder abduction then flexion)
   const shoulderL = new THREE.Group();
   shoulderL.rotation.order = "ZYX";
   shoulderL.position.set(-0.24, 0.46, 0.0);
@@ -208,10 +200,8 @@ export function createMosesAndStaff(tex) {
   const handR = new THREE.Group();
   handR.position.set(0, -0.26, 0);
   elbowR.add(handR);
-  const handRMesh = new THREE.Mesh(handGeo, skinDarkMat);
-  handR.add(handRMesh);
+  handR.add(new THREE.Mesh(handGeo, skinDarkMat));
 
-  // Wooden Staff (Tongkat Musa) nested inside handR pivot so grip never drifts
   const staffPivot = new THREE.Group();
   handR.add(staffPivot);
 
@@ -223,19 +213,20 @@ export function createMosesAndStaff(tex) {
     new THREE.Vector3(-0.015, 0.82, -0.008),
     new THREE.Vector3(0.025, 1.02, 0.015),
   ]);
-  const staffGeo = new THREE.TubeGeometry(staffCurve, 32, 0.024, 10, false);
+  const staffGeo = new THREE.TubeGeometry(staffCurve, 32, 0.025, 10, false);
   const staffMat = new THREE.MeshStandardMaterial({
     color: PALETTE.staffWood,
     map: tex.woodMap,
     bumpMap: tex.woodBump,
     bumpScale: 0.06,
     roughness: 0.62,
+    emissive: new THREE.Color(0x885218),
+    emissiveIntensity: 0.0,
   });
   const staffMesh = new THREE.Mesh(staffGeo, staffMat);
   staffMesh.castShadow = true;
   staffPivot.add(staffMesh);
 
-  // Gnarled crown knot & bronze collar band
   const crownKnob = new THREE.Mesh(new THREE.DodecahedronGeometry(0.044, 1), staffMat);
   crownKnob.scale.set(1.1, 1.4, 0.95);
   crownKnob.position.set(0.025, 1.03, 0.015);
@@ -252,16 +243,18 @@ export function createMosesAndStaff(tex) {
   collarRing.position.set(-0.004, 0.08, 0);
   staffPivot.add(collarRing);
 
-  // Subtle divine amber glow ring around staff upper knot during miracle beats
-  const glowMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(PALETTE.focalGold).multiplyScalar(2.8),
+  // Soft radial billboard sprite halo (never a hard sphere edge!)
+  const haloMat = new THREE.SpriteMaterial({
+    map: tex.spraySprite,
+    color: PALETTE.focalGold,
     transparent: true,
     opacity: 0.0,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
-  const staffHalo = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), glowMat);
+  const staffHalo = new THREE.Sprite(haloMat);
   staffHalo.position.set(0.025, 1.02, 0.015);
+  staffHalo.scale.set(0.45, 0.45, 1);
   staffPivot.add(staffHalo);
 
   function animateCloakPanel(panel, t, windStrength, phaseOff) {
@@ -300,31 +293,28 @@ export function createMosesAndStaff(tex) {
     root.position.set(x, gy + strideBob, z);
     root.rotation.y = yaw;
 
-    // Gentle breathing + noble forward lean during staff strike
     const breath = Math.sin(t * 1.9) * 0.012;
     torso.position.y = breath;
-    torso.rotation.x = lerp(0.04, -0.06, staffRaise) + strikeSnap * 0.18;
+    torso.rotation.x = lerp(0.04, -0.05, staffRaise) + strikeSnap * 0.16;
     headGroup.rotation.x = lerp(0.02, -0.14, staffRaise) + strikeSnap * 0.12;
 
-    // Left arm balances naturally
     shoulderL.rotation.z = -0.14 - 0.04 * windStrength;
     shoulderL.rotation.x = 0.08 + Math.sin(walkPhase) * 0.35 * walkAmp;
     elbowL.rotation.x = -0.35;
 
-    // Right arm & staff kinematics:
-    // Resting stance (staffRaise=0): arm held forward/down so bottom tip sits right at groundY!
+    // Rest stance: staff vertical planted cleanly on groundY
     const restShZ = 0.12;
     const restShX = -0.46;
     const restElX = -0.62;
-    const restStaffX = 1.08; // compensates arm pitch so staff stands vertically planted at groundY
+    const restStaffX = 1.08;
 
-    // Raised stance (staffRaise=1): arm raised high, staff thrust diagonally heavenward
-    const highShZ = 0.28;
+    // Raised stance: arm abducted outward +X and lifted forward-up toward storm sky (clear of turban!)
+    const highShZ = 0.44;
     const highShX = -2.18;
-    const highElX = -0.24;
-    const highStaffX = 0.62;
+    const highElX = -0.22;
+    const highStaffX = 0.56;
 
-    // Driven strike stance (strikeSnap=1): arm slams firmly down planting staff onto rock
+    // Strike stance: drives staff downward onto wet rock
     const strikeShZ = 0.10;
     const strikeShX = -0.58;
     const strikeElX = -0.48;
@@ -343,23 +333,22 @@ export function createMosesAndStaff(tex) {
       stX = lerp(stX, strikeStaffX, strikeSnap);
     }
 
-    // Add walk swing only when not raising staff
     shX += Math.sin(walkPhase + Math.PI) * 0.16 * walkAmp * (1 - armT);
 
     shoulderR.rotation.set(shX, 0, shZ);
     elbowR.rotation.x = elX;
-    staffPivot.rotation.set(stX, 0, -shZ * 0.6);
+    staffPivot.rotation.set(stX, 0, -shZ * 0.45);
 
-    // Subtle foot stagger while walking
     leftFoot.position.z = 0.04 + Math.sin(walkPhase) * 0.14 * walkAmp;
     rightFoot.position.z = 0.04 - Math.sin(walkPhase) * 0.14 * walkAmp;
 
-    // Animate cloth drapes in storm wind
     animateCloakPanel(backCloak, t, windStrength + walkAmp * 0.45, 0.0);
     animateCloakPanel(leftCloak, t, windStrength + walkAmp * 0.45, 1.7);
 
-    glowMat.opacity = clamp(glowAmount, 0, 1) * 0.85;
-    staffHalo.scale.setScalar(0.8 + Math.sin(t * 9.0) * 0.18 + glowAmount * 0.7);
+    staffMat.emissiveIntensity = glowAmount * 0.9;
+    haloMat.opacity = clamp(glowAmount, 0, 1) * 0.45;
+    const hs = 0.42 + Math.sin(t * 8.0) * 0.06 + glowAmount * 0.35;
+    staffHalo.scale.set(hs, hs, 1);
   }
 
   return { group: root, updateMoses };
