@@ -205,16 +205,16 @@ export function evaluateTimeline(t, camera, isSheet = false) {
   } else if (t < 42.4) {
     // S3: Heroic low-angle 3/4 behind Musa -> pushes in closer as staff lifts -> micro-shake at 40.4s strike
     const u = smootherstep(28.0, 40.4, t);
-    fov = lerp(33, 29, u);
+    fov = lerp(37, 34, u);
     const strikeShake =
       t >= 40.4 && t < 41.3
         ? Math.sin((t - 40.4) * 58.0) * 0.045 * Math.exp(-(t - 40.4) * 4.5)
         : 0.0;
-    const cx = lerp(1.65, 1.25, u) + strikeShake;
-    const cz = lerp(-4.5, mosesZ - 2.35, u);
-    const cy = safeCamY(cx, cz, groundY(cx, cz) + lerp(1.35, 1.05, u), 0.95) + strikeShake * 0.6;
+    const cx = lerp(1.75, 1.45, u) + strikeShake;
+    const cz = lerp(-4.8, mosesZ - 2.65, u);
+    const cy = safeCamY(cx, cz, groundY(cx, cz) + lerp(1.35, 1.15, u), 0.95) + strikeShake * 0.6;
     _camPos.set(cx, cy, cz);
-    _camTarget.set(0.05, groundY(0, mosesZ) + lerp(1.35, 1.55, raise1), mosesZ + 2.5);
+    _camTarget.set(0.05, groundY(0, mosesZ) + lerp(1.40, 1.72, raise1), mosesZ + 2.5);
     focusZ = mosesZ;
   } else if (t < 53.4) {
     // S4: SIGNATURE SHOT — Continuous crane-dolly soaring from shoreline up over parting sea & diving into canyon

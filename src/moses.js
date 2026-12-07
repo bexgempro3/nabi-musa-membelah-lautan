@@ -310,11 +310,11 @@ export function createMosesAndStaff(tex) {
     const restElX = -0.62;
     const restStaffX = 1.08;
 
-    // Raised stance: arm abducted outward +X and lifted forward-up toward storm sky (clear of turban!)
-    const highShZ = 0.44;
-    const highShX = -2.18;
-    const highElX = -0.22;
-    const highStaffX = 0.56;
+    // Raised stance: arm raised forward-upward, staff held nearly vertical towering into sky
+    const highShZ = 0.42;
+    const highShX = -2.05;
+    const highElX = -0.25;
+    const highStaffX = 1.95;
 
     // Strike stance: drives staff downward onto wet rock
     const strikeShZ = 0.10;
@@ -339,7 +339,7 @@ export function createMosesAndStaff(tex) {
 
     shoulderR.rotation.set(shX, 0, shZ);
     elbowR.rotation.x = elX;
-    staffPivot.rotation.set(stX, 0, -shZ * 0.45);
+    staffPivot.rotation.set(stX, 0, -shZ * 0.28);
 
     leftFoot.position.z = 0.04 + Math.sin(walkPhase) * 0.14 * walkAmp;
     rightFoot.position.z = 0.04 - Math.sin(walkPhase) * 0.14 * walkAmp;
