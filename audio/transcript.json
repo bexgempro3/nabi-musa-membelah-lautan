@@ -1,0 +1,1268 @@
+{
+  "model": "whisper-large-v3",
+  "duration": 82.400002048,
+  "text": " Gelombang hitam laut merah menghempas batu karang. Di bibir pantai yang sempit, Bani Iisrail terjepit di antara gelapnya samudera dan angin badai. Dari balik bukit pasir, derap kereta perang Firaun mengkuncang malam. Debu mengepul, tombak teracung, dan kepanikan menyapu barisan lentera. Namun Nabi Musa melangkah maju, berdiri teguh menghadapi amuk air. Tongkat kayu di tangannya terangkat menembus deru angin, lalu menghantam karang. Seketika cahaya membelah pekatnya laut, dua dinding air raksasa menculang ke langit, menyisakan jalan batu basah di dasar samudera. Kafilah beriringan melangkah di antara tembok air yang bergemuruh. Sementara nyala lentera memantul di genangan dasar laut. Pasukan Fir'aun nekat memacu roda perunggu menyusul masuk ke celah samudera. Begitu langkah terakhir selamat diseberang. Tongkat kembali terangkat. Dan dua gunung air pun runtuh menyatu. Fajar menyingsing di pantai timur. Menyapu laut yang kembali tenang. Terima kasih.",
+  "words": [
+    {
+      "word": "Gelombang",
+      "start": 0,
+      "end": 0.7
+    },
+    {
+      "word": "hitam",
+      "start": 0.7,
+      "end": 1.22
+    },
+    {
+      "word": "laut",
+      "start": 1.22,
+      "end": 1.52
+    },
+    {
+      "word": "merah",
+      "start": 1.52,
+      "end": 2.02
+    },
+    {
+      "word": "menghempas",
+      "start": 2.02,
+      "end": 3.02
+    },
+    {
+      "word": "batu",
+      "start": 3.02,
+      "end": 3.42
+    },
+    {
+      "word": "karang.",
+      "start": 3.42,
+      "end": 3.78
+    },
+    {
+      "word": "Di",
+      "start": 5.36,
+      "end": 5.46
+    },
+    {
+      "word": "bibir",
+      "start": 5.46,
+      "end": 5.76
+    },
+    {
+      "word": "pantai",
+      "start": 5.76,
+      "end": 6.28
+    },
+    {
+      "word": "yang",
+      "start": 6.28,
+      "end": 6.48
+    },
+    {
+      "word": "sempit,",
+      "start": 6.48,
+      "end": 7.86
+    },
+    {
+      "word": "Bani",
+      "start": 7.86,
+      "end": 8.1
+    },
+    {
+      "word": "Iisrail",
+      "start": 8.1,
+      "end": 8.7
+    },
+    {
+      "word": "terjepit",
+      "start": 8.7,
+      "end": 9.34
+    },
+    {
+      "word": "di",
+      "start": 9.34,
+      "end": 9.52
+    },
+    {
+      "word": "antara",
+      "start": 9.52,
+      "end": 9.84
+    },
+    {
+      "word": "gelapnya",
+      "start": 9.84,
+      "end": 10.56
+    },
+    {
+      "word": "samudera",
+      "start": 10.56,
+      "end": 11.14
+    },
+    {
+      "word": "dan",
+      "start": 11.14,
+      "end": 11.4
+    },
+    {
+      "word": "angin",
+      "start": 11.4,
+      "end": 11.86
+    },
+    {
+      "word": "badai.",
+      "start": 11.86,
+      "end": 12.3
+    },
+    {
+      "word": "Dari",
+      "start": 14.5,
+      "end": 14.84
+    },
+    {
+      "word": "balik",
+      "start": 14.84,
+      "end": 15.14
+    },
+    {
+      "word": "bukit",
+      "start": 15.14,
+      "end": 15.38
+    },
+    {
+      "word": "pasir,",
+      "start": 15.38,
+      "end": 16.56
+    },
+    {
+      "word": "derap",
+      "start": 16.56,
+      "end": 16.82
+    },
+    {
+      "word": "kereta",
+      "start": 16.82,
+      "end": 17.32
+    },
+    {
+      "word": "perang",
+      "start": 17.32,
+      "end": 17.68
+    },
+    {
+      "word": "Firaun",
+      "start": 17.68,
+      "end": 18.16
+    },
+    {
+      "word": "mengkuncang",
+      "start": 18.16,
+      "end": 18.98
+    },
+    {
+      "word": "malam.",
+      "start": 18.98,
+      "end": 19.4
+    },
+    {
+      "word": "Debu",
+      "start": 20.62,
+      "end": 20.78
+    },
+    {
+      "word": "mengepul,",
+      "start": 20.78,
+      "end": 22.04
+    },
+    {
+      "word": "tombak",
+      "start": 22.04,
+      "end": 22.5
+    },
+    {
+      "word": "teracung,",
+      "start": 22.5,
+      "end": 23.84
+    },
+    {
+      "word": "dan",
+      "start": 23.84,
+      "end": 24.02
+    },
+    {
+      "word": "kepanikan",
+      "start": 24.02,
+      "end": 24.56
+    },
+    {
+      "word": "menyapu",
+      "start": 24.56,
+      "end": 25.1
+    },
+    {
+      "word": "barisan",
+      "start": 25.1,
+      "end": 25.62
+    },
+    {
+      "word": "lentera.",
+      "start": 25.62,
+      "end": 26.18
+    },
+    {
+      "word": "Namun",
+      "start": 28.04,
+      "end": 28.46
+    },
+    {
+      "word": "Nabi",
+      "start": 28.46,
+      "end": 28.74
+    },
+    {
+      "word": "Musa",
+      "start": 28.74,
+      "end": 29.14
+    },
+    {
+      "word": "melangkah",
+      "start": 29.14,
+      "end": 29.86
+    },
+    {
+      "word": "maju,",
+      "start": 29.86,
+      "end": 30.94
+    },
+    {
+      "word": "berdiri",
+      "start": 30.94,
+      "end": 31.38
+    },
+    {
+      "word": "teguh",
+      "start": 31.38,
+      "end": 31.84
+    },
+    {
+      "word": "menghadapi",
+      "start": 31.84,
+      "end": 32.6
+    },
+    {
+      "word": "amuk",
+      "start": 32.6,
+      "end": 33.1
+    },
+    {
+      "word": "air.",
+      "start": 33.1,
+      "end": 33.98
+    },
+    {
+      "word": "Tongkat",
+      "start": 34.9,
+      "end": 35.24
+    },
+    {
+      "word": "kayu",
+      "start": 35.24,
+      "end": 35.62
+    },
+    {
+      "word": "di",
+      "start": 35.62,
+      "end": 35.82
+    },
+    {
+      "word": "tangannya",
+      "start": 35.82,
+      "end": 36.14
+    },
+    {
+      "word": "terangkat",
+      "start": 36.14,
+      "end": 36.84
+    },
+    {
+      "word": "menembus",
+      "start": 36.84,
+      "end": 37.58
+    },
+    {
+      "word": "deru",
+      "start": 37.58,
+      "end": 37.88
+    },
+    {
+      "word": "angin,",
+      "start": 37.88,
+      "end": 39.12
+    },
+    {
+      "word": "lalu",
+      "start": 39.12,
+      "end": 39.28
+    },
+    {
+      "word": "menghantam",
+      "start": 39.28,
+      "end": 40.12
+    },
+    {
+      "word": "karang.",
+      "start": 40.12,
+      "end": 40.62
+    },
+    {
+      "word": "Seketika",
+      "start": 42.22,
+      "end": 42.82
+    },
+    {
+      "word": "cahaya",
+      "start": 42.82,
+      "end": 43.62
+    },
+    {
+      "word": "membelah",
+      "start": 43.62,
+      "end": 44.16
+    },
+    {
+      "word": "pekatnya",
+      "start": 44.16,
+      "end": 44.92
+    },
+    {
+      "word": "laut,",
+      "start": 44.92,
+      "end": 45.98
+    },
+    {
+      "word": "dua",
+      "start": 45.98,
+      "end": 46.2
+    },
+    {
+      "word": "dinding",
+      "start": 46.2,
+      "end": 46.54
+    },
+    {
+      "word": "air",
+      "start": 46.54,
+      "end": 46.9
+    },
+    {
+      "word": "raksasa",
+      "start": 46.9,
+      "end": 47.38
+    },
+    {
+      "word": "menculang",
+      "start": 47.38,
+      "end": 48.08
+    },
+    {
+      "word": "ke",
+      "start": 48.08,
+      "end": 48.3
+    },
+    {
+      "word": "langit,",
+      "start": 48.3,
+      "end": 49.32
+    },
+    {
+      "word": "menyisakan",
+      "start": 49.26,
+      "end": 49.74
+    },
+    {
+      "word": "jalan",
+      "start": 49.74,
+      "end": 50.18
+    },
+    {
+      "word": "batu",
+      "start": 50.18,
+      "end": 50.56
+    },
+    {
+      "word": "basah",
+      "start": 50.56,
+      "end": 50.96
+    },
+    {
+      "word": "di",
+      "start": 50.96,
+      "end": 51.22
+    },
+    {
+      "word": "dasar",
+      "start": 51.22,
+      "end": 51.62
+    },
+    {
+      "word": "samudera.",
+      "start": 51.62,
+      "end": 52.2
+    },
+    {
+      "word": "Kafilah",
+      "start": 53.22,
+      "end": 53.68
+    },
+    {
+      "word": "beriringan",
+      "start": 53.68,
+      "end": 54.26
+    },
+    {
+      "word": "melangkah",
+      "start": 54.26,
+      "end": 54.82
+    },
+    {
+      "word": "di",
+      "start": 54.82,
+      "end": 55.1
+    },
+    {
+      "word": "antara",
+      "start": 55.1,
+      "end": 55.32
+    },
+    {
+      "word": "tembok",
+      "start": 55.32,
+      "end": 55.74
+    },
+    {
+      "word": "air",
+      "start": 55.74,
+      "end": 56.1
+    },
+    {
+      "word": "yang",
+      "start": 56.1,
+      "end": 56.36
+    },
+    {
+      "word": "bergemuruh.",
+      "start": 56.36,
+      "end": 57.48
+    },
+    {
+      "word": "Sementara",
+      "start": 57.84,
+      "end": 58.18
+    },
+    {
+      "word": "nyala",
+      "start": 58.18,
+      "end": 58.56
+    },
+    {
+      "word": "lentera",
+      "start": 58.56,
+      "end": 59.04
+    },
+    {
+      "word": "memantul",
+      "start": 59.04,
+      "end": 59.78
+    },
+    {
+      "word": "di",
+      "start": 59.78,
+      "end": 60.02
+    },
+    {
+      "word": "genangan",
+      "start": 60.02,
+      "end": 60.28
+    },
+    {
+      "word": "dasar",
+      "start": 60.28,
+      "end": 60.7
+    },
+    {
+      "word": "laut.",
+      "start": 60.7,
+      "end": 60.9
+    },
+    {
+      "word": "Pasukan",
+      "start": 61.78,
+      "end": 62.16
+    },
+    {
+      "word": "Fir'aun",
+      "start": 62.16,
+      "end": 62.66
+    },
+    {
+      "word": "nekat",
+      "start": 62.66,
+      "end": 63.1
+    },
+    {
+      "word": "memacu",
+      "start": 63.1,
+      "end": 63.54
+    },
+    {
+      "word": "roda",
+      "start": 63.54,
+      "end": 63.88
+    },
+    {
+      "word": "perunggu",
+      "start": 63.88,
+      "end": 64.28
+    },
+    {
+      "word": "menyusul",
+      "start": 64.28,
+      "end": 64.88
+    },
+    {
+      "word": "masuk",
+      "start": 64.88,
+      "end": 65.2
+    },
+    {
+      "word": "ke",
+      "start": 65.2,
+      "end": 65.5
+    },
+    {
+      "word": "celah",
+      "start": 65.5,
+      "end": 65.66
+    },
+    {
+      "word": "samudera.",
+      "start": 65.66,
+      "end": 66.66
+    },
+    {
+      "word": "Begitu",
+      "start": 67.64,
+      "end": 68.02
+    },
+    {
+      "word": "langkah",
+      "start": 68.02,
+      "end": 68.42
+    },
+    {
+      "word": "terakhir",
+      "start": 68.42,
+      "end": 68.86
+    },
+    {
+      "word": "selamat",
+      "start": 68.86,
+      "end": 69.38
+    },
+    {
+      "word": "diseberang.",
+      "start": 69.38,
+      "end": 69.92
+    },
+    {
+      "word": "Tongkat",
+      "start": 70.8,
+      "end": 71.2
+    },
+    {
+      "word": "kembali",
+      "start": 71.2,
+      "end": 71.84
+    },
+    {
+      "word": "terangkat.",
+      "start": 71.84,
+      "end": 72.32
+    },
+    {
+      "word": "Dan",
+      "start": 73.18,
+      "end": 73.34
+    },
+    {
+      "word": "dua",
+      "start": 73.34,
+      "end": 73.66
+    },
+    {
+      "word": "gunung",
+      "start": 73.66,
+      "end": 73.96
+    },
+    {
+      "word": "air",
+      "start": 73.96,
+      "end": 74.28
+    },
+    {
+      "word": "pun",
+      "start": 74.28,
+      "end": 74.52
+    },
+    {
+      "word": "runtuh",
+      "start": 74.52,
+      "end": 75.22
+    },
+    {
+      "word": "menyatu.",
+      "start": 75.22,
+      "end": 75.84
+    },
+    {
+      "word": "Fajar",
+      "start": 76.86,
+      "end": 77.36
+    },
+    {
+      "word": "menyingsing",
+      "start": 77.36,
+      "end": 78.02
+    },
+    {
+      "word": "di",
+      "start": 78.02,
+      "end": 78.3
+    },
+    {
+      "word": "pantai",
+      "start": 78.3,
+      "end": 78.6
+    },
+    {
+      "word": "timur.",
+      "start": 78.6,
+      "end": 79
+    },
+    {
+      "word": "Menyapu",
+      "start": 79.86,
+      "end": 80.44
+    },
+    {
+      "word": "laut",
+      "start": 80.44,
+      "end": 80.72
+    },
+    {
+      "word": "yang",
+      "start": 80.72,
+      "end": 81.02
+    },
+    {
+      "word": "kembali",
+      "start": 81.02,
+      "end": 81.62
+    },
+    {
+      "word": "tenang.",
+      "start": 81.62,
+      "end": 82.2
+    },
+    {
+      "word": "Terima",
+      "start": 111.68,
+      "end": 111.72
+    },
+    {
+      "word": "kasih.",
+      "start": 111.72,
+      "end": 112.2
+    }
+  ],
+  "segments": [
+    {
+      "id": 0,
+      "seek": 0,
+      "start": 0,
+      "end": 3.8,
+      "text": " Gelombang hitam laut merah menghempas batu karang.",
+      "tokens": [
+        50365,
+        16142,
+        3548,
+        656,
+        2045,
+        335,
+        44330,
+        3551,
+        545,
+        15330,
+        71,
+        15970,
+        296,
+        7362,
+        84,
+        7917,
+        656,
+        13,
+        50555
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.10803442,
+      "compression_ratio": 1.5157895,
+      "no_speech_prob": 0.004421234
+    },
+    {
+      "id": 1,
+      "seek": 0,
+      "start": 5.3399997,
+      "end": 12.3,
+      "text": " Di bibir pantai yang sempit, Bani Iisrail terjepit di antara gelapnya samudera dan angin badai.",
+      "tokens": [
+        50632,
+        8789,
+        24557,
+        347,
+        14869,
+        1301,
+        5581,
+        369,
+        2455,
+        270,
+        11,
+        363,
+        3782,
+        286,
+        271,
+        44765,
+        1796,
+        73,
+        595,
+        270,
+        1026,
+        2511,
+        2419,
+        4087,
+        569,
+        7457,
+        3247,
+        532,
+        1663,
+        3277,
+        364,
+        1494,
+        1578,
+        1301,
+        13,
+        50980
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.10803442,
+      "compression_ratio": 1.5157895,
+      "no_speech_prob": 0.004421234
+    },
+    {
+      "id": 2,
+      "seek": 0,
+      "start": 13.84,
+      "end": 19.46,
+      "text": " Dari balik bukit pasir, derap kereta perang Firaun mengkuncang malam.",
+      "tokens": [
+        51057,
+        413,
+        3504,
+        3119,
+        1035,
+        758,
+        22681,
+        1736,
+        347,
+        11,
+        1163,
+        569,
+        19377,
+        7664,
+        680,
+        656,
+        479,
+        4271,
+        409,
+        15330,
+        22531,
+        66,
+        656,
+        2806,
+        335,
+        13,
+        51338
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.10803442,
+      "compression_ratio": 1.5157895,
+      "no_speech_prob": 0.004421234
+    },
+    {
+      "id": 3,
+      "seek": 0,
+      "start": 20.52,
+      "end": 26.22,
+      "text": " Debu mengepul, tombak teracung, dan kepanikan menyapu barisan lentera.",
+      "tokens": [
+        51391,
+        1346,
+        6021,
+        1706,
+        432,
+        79,
+        425,
+        11,
+        18712,
+        514,
+        1796,
+        326,
+        1063,
+        11,
+        3277,
+        803,
+        6040,
+        16048,
+        46975,
+        569,
+        84,
+        2159,
+        14804,
+        23556,
+        1663,
+        13,
+        51676
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.10803442,
+      "compression_ratio": 1.5157895,
+      "no_speech_prob": 0.004421234
+    },
+    {
+      "id": 4,
+      "seek": 2622,
+      "start": 26.22,
+      "end": 33.5,
+      "text": " Namun Nabi Musa melangkah maju, berdiri teguh menghadapi amuk air.",
+      "tokens": [
+        50365,
+        10684,
+        409,
+        426,
+        18884,
+        3569,
+        64,
+        4795,
+        656,
+        37605,
+        463,
+        8954,
+        11,
+        5948,
+        67,
+        12988,
+        535,
+        2794,
+        71,
+        15330,
+        26326,
+        35891,
+        669,
+        2034,
+        1988,
+        13,
+        50729
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.09904354,
+      "compression_ratio": 1.5217391,
+      "no_speech_prob": 0.13293457
+    },
+    {
+      "id": 5,
+      "seek": 2622,
+      "start": 34.879997,
+      "end": 40.64,
+      "text": " Tongkat kayu di tangannya terangkat menembus deru angin, lalu menghantam karang.",
+      "tokens": [
+        50798,
+        26946,
+        20876,
+        12446,
+        84,
+        1026,
+        10266,
+        24225,
+        1796,
+        656,
+        20876,
+        1706,
+        443,
+        21441,
+        1163,
+        84,
+        364,
+        1494,
+        11,
+        287,
+        4929,
+        15330,
+        71,
+        394,
+        335,
+        7917,
+        656,
+        13,
+        51086
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.09904354,
+      "compression_ratio": 1.5217391,
+      "no_speech_prob": 0.13293457
+    },
+    {
+      "id": 6,
+      "seek": 2622,
+      "start": 41.82,
+      "end": 48.86,
+      "text": " Seketika cahaya membelah pekatnya laut, dua dinding air raksasa menculang ke langit,",
+      "tokens": [
+        51145,
+        24285,
+        302,
+        5439,
+        269,
+        545,
+        4427,
+        1334,
+        5390,
+        545,
+        520,
+        20876,
+        7457,
+        44330,
+        11,
+        40173,
+        274,
+        9245,
+        1988,
+        367,
+        5461,
+        9994,
+        1706,
+        2444,
+        656,
+        803,
+        2265,
+        270,
+        11,
+        51497
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.09904354,
+      "compression_ratio": 1.5217391,
+      "no_speech_prob": 0.13293457
+    },
+    {
+      "id": 7,
+      "seek": 2622,
+      "start": 49.219997,
+      "end": 52.219997,
+      "text": " menyisakan jalan batu basah di dasar samudera.",
+      "tokens": [
+        51515,
+        46975,
+        271,
+        14910,
+        361,
+        14163,
+        7362,
+        84,
+        987,
+        545,
+        1026,
+        1482,
+        289,
+        3247,
+        532,
+        1663,
+        13,
+        51665
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.09904354,
+      "compression_ratio": 1.5217391,
+      "no_speech_prob": 0.13293457
+    },
+    {
+      "id": 8,
+      "seek": 5222,
+      "start": 52.219997,
+      "end": 56.999996,
+      "text": " Kafilah beriringan melangkah di antara tembok air yang bergemuruh.",
+      "tokens": [
+        50365,
+        36813,
+        45014,
+        5948,
+        5057,
+        282,
+        4795,
+        656,
+        37605,
+        1026,
+        2511,
+        2419,
+        1383,
+        21666,
+        1988,
+        5581,
+        5948,
+        26322,
+        374,
+        3232,
+        13,
+        50604
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.13836229,
+      "compression_ratio": 1.6033756,
+      "no_speech_prob": 0.033477783
+    },
+    {
+      "id": 9,
+      "seek": 5222,
+      "start": 57.739998,
+      "end": 60.92,
+      "text": " Sementara nyala lentera memantul di genangan dasar laut.",
+      "tokens": [
+        50641,
+        318,
+        1712,
+        2419,
+        18052,
+        5159,
+        23556,
+        1663,
+        1334,
+        394,
+        425,
+        1026,
+        1049,
+        17017,
+        1482,
+        289,
+        44330,
+        13,
+        50800
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.13836229,
+      "compression_ratio": 1.6033756,
+      "no_speech_prob": 0.033477783
+    },
+    {
+      "id": 10,
+      "seek": 5222,
+      "start": 61.699997,
+      "end": 66.18,
+      "text": " Pasukan Fir'aun nekat memacu roda perunggu menyusul masuk ke celah samudera.",
+      "tokens": [
+        50839,
+        14199,
+        22324,
+        479,
+        347,
+        6,
+        64,
+        409,
+        408,
+        20876,
+        1334,
+        326,
+        84,
+        744,
+        2675,
+        680,
+        1063,
+        2794,
+        46975,
+        301,
+        425,
+        42364,
+        803,
+        9277,
+        545,
+        3247,
+        532,
+        1663,
+        13,
+        51063
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.13836229,
+      "compression_ratio": 1.6033756,
+      "no_speech_prob": 0.033477783
+    },
+    {
+      "id": 11,
+      "seek": 5222,
+      "start": 67.56,
+      "end": 69.92,
+      "text": " Begitu langkah terakhir selamat diseberang.",
+      "tokens": [
+        51132,
+        879,
+        70,
+        6380,
+        2265,
+        37605,
+        1796,
+        14532,
+        347,
+        5851,
+        39143,
+        3814,
+        607,
+        656,
+        13,
+        51250
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.13836229,
+      "compression_ratio": 1.6033756,
+      "no_speech_prob": 0.033477783
+    },
+    {
+      "id": 12,
+      "seek": 5222,
+      "start": 70.759995,
+      "end": 72.38,
+      "text": " Tongkat kembali terangkat.",
+      "tokens": [
+        51292,
+        26946,
+        20876,
+        803,
+        2504,
+        5103,
+        1796,
+        656,
+        20876,
+        13,
+        51373
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.13836229,
+      "compression_ratio": 1.6033756,
+      "no_speech_prob": 0.033477783
+    },
+    {
+      "id": 13,
+      "seek": 5222,
+      "start": 73.18,
+      "end": 75.84,
+      "text": " Dan dua gunung air pun runtuh menyatu.",
+      "tokens": [
+        51413,
+        3394,
+        40173,
+        3874,
+        1063,
+        1988,
+        4468,
+        49435,
+        3232,
+        46975,
+        20546,
+        13,
+        51546
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.13836229,
+      "compression_ratio": 1.6033756,
+      "no_speech_prob": 0.033477783
+    },
+    {
+      "id": 14,
+      "seek": 5222,
+      "start": 76.439995,
+      "end": 79.02,
+      "text": " Fajar menyingsing di pantai timur.",
+      "tokens": [
+        51576,
+        479,
+        1805,
+        289,
+        46975,
+        1109,
+        278,
+        1026,
+        14869,
+        1301,
+        524,
+        374,
+        13,
+        51705
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.13836229,
+      "compression_ratio": 1.6033756,
+      "no_speech_prob": 0.033477783
+    },
+    {
+      "id": 15,
+      "seek": 5222,
+      "start": 79.799995,
+      "end": 82.02,
+      "text": " Menyapu laut yang kembali tenang.",
+      "tokens": [
+        51744,
+        6685,
+        88,
+        569,
+        84,
+        44330,
+        5581,
+        803,
+        2504,
+        5103,
+        2064,
+        656,
+        13,
+        51855
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.13836229,
+      "compression_ratio": 1.6033756,
+      "no_speech_prob": 0.033477783
+    },
+    {
+      "id": 16,
+      "seek": 8222,
+      "start": 82.22,
+      "end": 112.2,
+      "text": " Terima kasih.",
+      "tokens": [
+        50365,
+        6564,
+        4775,
+        35894,
+        13,
+        51864
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.5760995,
+      "compression_ratio": 0.6363636,
+      "no_speech_prob": 0.000001013279
+    }
+  ]
+}

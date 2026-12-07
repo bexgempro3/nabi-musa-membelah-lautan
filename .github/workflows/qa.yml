@@ -1,0 +1,88 @@
+name: QA and Look-Dev
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "lookdev or qa"
+        required: true
+        default: "lookdev"
+        type: choice
+        options:
+          - lookdev
+          - qa
+
+jobs:
+  run-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache Playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-pw-${{ hashFiles('package.json') }}
+
+      - name: Install dependencies
+        run: |
+          npm install
+          npx playwright-core install --with-deps chromium-headless-shell
+          which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          pip install numpy scipy soundfile
+
+      - name: Run Look-Dev
+        if: ${{ inputs.mode == 'lookdev' }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const { execFileSync } = require("child_process");
+            const cfg = JSON.parse(fs.readFileSync("qa-config.json", "utf8"));
+            execFileSync("node", ["scripts/still.mjs", ".", ...cfg.lookdevTimes.map(String), "--size", "1280x720", "--angle", "swiftshader", "--out", "out/lookdev"], { stdio: "inherit" });
+            if (cfg.modelSheetTimes && cfg.modelSheetTimes.length) {
+              execFileSync("node", ["scripts/still.mjs", ".", ...cfg.modelSheetTimes.map(String), "--size", "1280x720", "--scale", "0.5", "--cols", "2", "--angle", "swiftshader", "--q", "sheet=1", "--sheet", "out/lookdev/model-sheet.jpg"], { stdio: "inherit" });
+            }
+          '
+
+      - name: Upload Look-Dev artifacts
+        if: ${{ inputs.mode == 'lookdev' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lookdev-frames
+          path: out/lookdev/
+          retention-days: 1
+
+      - name: Run Full QA and Audio Mix
+        if: ${{ inputs.mode == 'qa' }}
+        run: |
+          node scripts/events.mjs . --out audio/events.json --angle swiftshader
+          if [ -f scripts/fetch-sfx.mjs ]; then node scripts/fetch-sfx.mjs; fi
+          python3 audio/mix.py
+          node -e '
+            const fs = require("fs");
+            const { execFileSync } = require("child_process");
+            const cfg = JSON.parse(fs.readFileSync("qa-config.json", "utf8"));
+            execFileSync("node", ["scripts/still.mjs", ".", "--count", "9", "--size", "1280x720", "--scale", "0.5", "--angle", "swiftshader", "--sheet", "out/qa/contact-scenes.jpg"], { stdio: "inherit" });
+            execFileSync("node", ["scripts/still.mjs", ".", "--range", cfg.peakRange, "--size", "1280x720", "--scale", "0.5", "--angle", "swiftshader", "--sheet", "out/qa/contact-motion.jpg"], { stdio: "inherit" });
+            execFileSync("node", ["scripts/still.mjs", ".", ...cfg.styleRefTimes.map(String), "--size", "1280x720", "--scale", "0.75", "--angle", "swiftshader", "--sheet", "style-ref.jpg"], { stdio: "inherit" });
+          '
+
+      - name: Upload QA artifacts
+        if: ${{ inputs.mode == 'qa' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-bundle
+          path: |
+            out/qa/
+            style-ref.jpg
+            audio/events.json
+            audio/mix.wav
+          retention-days: 1

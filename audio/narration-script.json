@@ -1,0 +1,35 @@
+{
+  "voice": "Gacrux",
+  "lang": "id",
+  "defaultStyle": "warm authoritative cinematic narration",
+  "scenes": [
+    {
+      "style": "tense low cinematic narration",
+      "text": "Gelombang hitam Laut Merah menghempas batu karang. Di bibir pantai yang sempit, Bani Israil terjepit di antara gelapnya samudra dan angin badai."
+    },
+    {
+      "style": "urgent dramatic narration",
+      "text": "Dari balik bukit pasir, derap kereta perang Fir'aun mengguncang malam. Debu mengepul, tombak teracung, dan kepanikan menyapu barisan lentera."
+    },
+    {
+      "style": "reverent intense narration",
+      "text": "Namun Nabi Musa melangkah maju, berdiri teguh menghadapi amuk air. <short pause> Tongkat kayu di tangannya terangkat menembus deru angin, <breath> lalu menghantam karang."
+    },
+    {
+      "style": "awe-struck expansive narration",
+      "text": "Seketika cahaya membelah pekatnya laut. Dua dinding air raksasa menjulang ke langit, menyisakan jalan batu basah di dasar samudra."
+    },
+    {
+      "style": "steady wondrous narration",
+      "text": "Kafilah beriringan melangkah di antara tembok air yang bergemuruh, sementara nyala lentera memantul di genangan dasar laut."
+    },
+    {
+      "style": "urgent climactic narration",
+      "text": "Pasukan Fir'aun nekat memacu roda perunggu menyusul masuk ke celah samudra. <short pause> Begitu langkah terakhir selamat di seberang, tongkat kembali terangkat—dan dua gunung air pun runtuh menyatu."
+    },
+    {
+      "style": "serene gentle closing",
+      "text": "Fajar menyingsing di pantai timur, menyapu laut yang kembali tenang."
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laut Merah — Mukjizat Nabi Musa</title>
+  <style>
+    @font-face {
+      font-family: "Cinzel";
+      src: url("./assets/fonts/Cinzel-SemiBold.woff2") format("woff2");
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("./assets/fonts/Inter-Medium.woff2") format("woff2");
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1280px;
+      height: 720px;
+      overflow: hidden;
+      background: #070D14;
+    }
+    #stage {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+    }
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      display: block;
+    }
+    #hud {
+      pointer-events: none;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js",
+        "three/addons/": "/node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="gl"></canvas>
+    <canvas id="hud"></canvas>
+  </div>
+  <script type="module">
+    import * as THREE from "three";
+    import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+    import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+    import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+    import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+    import { PALETTE, lerp } from "./src/constants.js";
+    import { createMaterialTextures } from "./src/textures.js";
+    import { createSkyAndEnvironment } from "./src/skyAndEnv.js";
+    import { createTerrainAndRocks } from "./src/terrain.js";
+    import { createOceanSystem } from "./src/ocean.js";
+    import { createMosesAndStaff } from "./src/moses.js";
+    import { createCaravanAndChariots } from "./src/caravanAndChariots.js";
+    import { parseVtt, createOverlay2D } from "./src/overlay2d.js";
+    import { FILM_DURATION, FILM_EVENTS, evaluateTimeline } from "./src/timeline.js";
+
+    const W = 1280;
+    const H = 720;
+    const params = new URLSearchParams(location.search);
+    const isSheet = params.get("sheet") === "1";
+
+    window.DUR = FILM_DURATION;
+    window.EV = FILM_EVENTS;
+
+    async function init() {
+      await document.fonts.ready;
+
+      let vttCues = [];
+      try {
+        const res = await fetch("./audio/subtitles.vtt");
+        if (res.ok) {
+          vttCues = parseVtt(await res.text());
+        }
+      } catch (err) {
+        console.warn("VTT load skipped:", err);
+      }
+
+      const glCanvas = document.getElementById("gl");
+      const renderer = new THREE.WebGLRenderer({
+        canvas: glCanvas,
+        antialias: true,
+        powerPreference: "high-performance",
+      });
+      renderer.setSize(W, H, false);
+      renderer.setPixelRatio(1);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      const scene = new THREE.Scene();
+      const fog = new THREE.FogExp2(0x102331, 0.0046);
+      scene.fog = fog;
+
+      const camera = new THREE.PerspectiveCamera(38, W / H, 0.15, 520);
+
+      // Post-processing pipeline (HalfFloat MSAA RenderTarget -> RenderPass -> subtle UnrealBloomPass -> OutputPass)
+      const rt = new THREE.WebGLRenderTarget(W, H, {
+        type: THREE.HalfFloatType,
+        samples: 4,
+      });
+      const composer = new EffectComposer(renderer, rt);
+      composer.setSize(W, H);
+      composer.addPass(new RenderPass(scene, camera));
+      const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.24, 0.45, 1.05);
+      composer.addPass(bloom);
+      composer.addPass(new OutputPass());
+
+      // Build procedural PBR textures and modular 3D assemblies once
+      const tex = createMaterialTextures();
+      const skyEnv = createSkyAndEnvironment(renderer);
+      scene.environment = skyEnv.envMap;
+      scene.add(skyEnv.group);
+
+      const terrain = createTerrainAndRocks(tex);
+      scene.add(terrain.group);
+
+      const ocean = createOceanSystem(tex);
+      scene.add(ocean.group);
+
+      const moses = createMosesAndStaff(tex);
+      scene.add(moses.group);
+
+      const crowd = createCaravanAndChariots(tex);
+      scene.add(crowd.group);
+
+      const overlay = createOverlay2D(document.getElementById("hud"), vttCues);
+      const stormFogCol = new THREE.Color(0x102331);
+      const dawnFogCol = new THREE.Color(0x614d3d);
+
+      window.render = (t) => {
+        const clampedT = Math.max(0, Math.min(FILM_DURATION, Number(t) || 0));
+        const st = evaluateTimeline(clampedT, camera, isSheet);
+
+        fog.color.lerpColors(stormFogCol, dawnFogCol, st.dawnMix);
+        fog.density = lerp(0.0048, 0.0034, st.dawnMix);
+
+        skyEnv.updateSkyAndLights(clampedT, st);
+        terrain.updateTerrain(clampedT, st.wallRise);
+        ocean.updateOcean(clampedT, camera, st);
+        moses.updateMoses(clampedT, st.mosesState);
+        crowd.updateCrowdAndChariots(clampedT, camera, st.crowdState);
+
+        composer.render();
+        overlay.renderOverlay(clampedT, FILM_DURATION, {
+          miracleFlash: st.miracleFlash,
+          isSheet,
+        });
+      };
+
+      // Render frame 0 once to pre-compile shaders before marking READY
+      window.render(0);
+      window.READY = true;
+    }
+
+    init().catch((err) => {
+      console.error("Init error:", err);
+      throw err;
+    });
+  </script>
+</body>
+</html>

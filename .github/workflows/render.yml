@@ -1,0 +1,157 @@
+name: Render Film
+
+on:
+  workflow_dispatch:
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache Playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-pw-${{ hashFiles('package.json') }}
+
+      - name: Install deps and build audio
+        run: |
+          npm install
+          npx playwright-core install --with-deps chromium-headless-shell
+          which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          pip install numpy scipy soundfile
+          node scripts/events.mjs . --out audio/events.json --angle swiftshader
+          if [ -f scripts/fetch-sfx.mjs ]; then node scripts/fetch-sfx.mjs; fi
+          python3 audio/mix.py
+
+      - name: Compute render matrix
+        id: plan
+        run: |
+          INFO=$(node scripts/render-info.mjs . --fps 24 --max-chunks 16 --angle swiftshader)
+          echo "Plan: $INFO"
+          MATRIX=$(node -e 'const d = JSON.parse(process.argv[1]); console.log(JSON.stringify(d.chunks));' "$INFO")
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+
+      - name: Pack bundle
+        run: |
+          tar -czf /tmp/bundle.tar.gz index.html package.json src assets audio scripts node_modules
+
+      - name: Upload bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-bundle
+          path: /tmp/bundle.tar.gz
+          retention-days: 1
+
+  render:
+    needs: bundle
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJson(needs.bundle.outputs.matrix) }}
+    steps:
+      - name: Download bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: render-bundle
+          path: .
+
+      - name: Extract bundle
+        run: tar -xzf bundle.tar.gz
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Cache Playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-pw-${{ hashFiles('package.json') }}
+
+      - name: Ensure Playwright and ffmpeg
+        run: |
+          npx playwright-core install --with-deps chromium-headless-shell
+          which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+
+      - name: Render chunk ${{ matrix.chunk.id }}
+        run: |
+          node scripts/render-chunk.mjs . \
+            --start ${{ matrix.chunk.start }} \
+            --end ${{ matrix.chunk.end }} \
+            --fps 24 \
+            --size 1280x720 \
+            --crf 22 \
+            --preset fast \
+            --angle swiftshader \
+            --out out/chunk_${{ matrix.chunk.id }}.mp4
+
+      - name: Upload chunk
+        uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.chunk.id }}
+          path: out/chunk_${{ matrix.chunk.id }}.mp4
+          retention-days: 1
+
+  merge:
+    needs: [bundle, render]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: render-bundle
+          path: .
+
+      - name: Extract bundle
+        run: tar -xzf bundle.tar.gz
+
+      - name: Download chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          merge-multiple: true
+          path: out/chunks
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Ensure ffmpeg
+        run: which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+
+      - name: Concatenate chunks and mux audio
+        run: |
+          mkdir -p out
+          ls -1 out/chunks/chunk_*.mp4 | sort | sed "s|^|file '|;s|$|'|" > out/segs.txt
+          cat out/segs.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i out/segs.txt -c copy -movflags +faststart out/video.mp4
+          node scripts/mux.mjs out/video.mp4 audio/mix.wav out/film.mp4
+
+      - name: Verify final MP4
+        run: |
+          ffprobe -v error -show_entries format=duration,size \
+            -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt,sample_rate,channels \
+            -of json out/film.mp4
+          ffmpeg -i out/film.mp4 -vf "blackdetect=d=0.5:pix_th=0.05" \
+            -af "volumedetect,ebur128=framelog=quiet" -f null - 2>&1 \
+            | grep -E "black_start|max_volume|mean_volume|I:|Peak:"
+
+      - name: Upload final film
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-film
+          path: out/film.mp4
+          retention-days: 1
